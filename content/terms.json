@@ -1,0 +1,30 @@
+{
+  "title": "Video Compressor Terms",
+  "description": "Terms for using Video Compressor and sharing the files you save.",
+  "h1": "Terms of use",
+  "heroText": "This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "file-rights",
+      "title": "Files you may process",
+      "body": "Only process videos you own or have permission to use. Compression does not change who holds the rights to a video."
+    },
+    {
+      "id": "sharing",
+      "title": "Sending a compressed file",
+      "body": "The service you send a file to sets its own requirements. It may reject a file for reasons other than size."
+    },
+    {
+      "id": "questions",
+      "title": "Questions about these terms",
+      "body": "Use the [contact form for terms questions](/contact/). See the [privacy notice](/privacy/) for how the site handles information."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms of use",
+    "url": "https://site.example/terms/"
+  }
+}

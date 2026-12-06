@@ -1,0 +1,219 @@
+{
+  "title": "Video Compressor – Free Compression to a File Size Limit",
+  "description": "Use Video Compressor free for one video at a time. Check the output’s byte count and playback before saving a file that fits your limit.",
+  "h1": "Video Compressor",
+  "heroText": "Video Compressor helps you fit an existing video under an attachment limit. Compress one file at a time for free, without an account.",
+  "ctas": [
+    {
+      "label": "Compress my video",
+      "href": "/#compressor",
+      "primary": true
+    },
+    {
+      "label": "See a size check",
+      "href": "/#verified-example",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "size-limit",
+      "title": "Read the size limit",
+      "body": "Use the file size limit from the place that will receive your video. An attachment cap applies to the finished file, not to the number of megabytes you want to remove.",
+      "items": [
+        {
+          "title": "Decimal megabytes",
+          "body": "Here, 10 MB means 10,000,000 bytes. When the destination gives its limit in bytes, use that figure rather than reconstructing it from a rounded display."
+        },
+        {
+          "title": "Binary units",
+          "body": "A mebibyte, written MiB, is 1,048,576 bytes. Some file browsers use binary units even when they label the figure MB, so check the destination’s documentation if the units are unclear."
+        },
+        {
+          "title": "One file or the whole submission",
+          "body": "A per-file ceiling and a total submission cap are different. If the form limits the whole submission, account for the other attachments before choosing a target size for the video."
+        }
+      ]
+    },
+    {
+      "id": "format-compatibility",
+      "title": "Check the file format",
+      "body": "Video Compressor produces MP4. The extension names the container, which holds the picture and sound tracks; it does not tell you how each track is encoded. See [MDN’s media container guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Containers) (read December 6, 2026).",
+      "items": [
+        {
+          "title": "Start with the playable original",
+          "body": "A file that ends in a familiar extension can still be unreadable on your device. Check that the original opens in the app that recorded it before diagnosing a compression failure."
+        },
+        {
+          "title": "Check the destination’s rules",
+          "body": "A form may require particular dimensions, a maximum duration or a particular way of encoding the tracks. Read those requirements separately; fitting the size ceiling does not guarantee the form will accept the video."
+        },
+        {
+          "title": "Keep the extension intact",
+          "body": "Renaming the suffix of a video doesn’t convert it. If you give the finished attachment a clearer name, change the part before the extension and leave the actual file type alone."
+        }
+      ]
+    },
+    {
+      "id": "quality-tradeoffs",
+      "title": "Spend bytes on detail",
+      "body": "Duration determines how far the available space has to stretch. A longer clip under the same ceiling has fewer bytes available for each second than a shorter clip.",
+      "items": [
+        {
+          "title": "Picture budget",
+          "body": "Video bitrate is how much data the picture uses per second. Fine textures, confetti and handheld pans are harder to represent with fewer bits than a stationary speaker against a plain wall."
+        },
+        {
+          "title": "Sound budget",
+          "body": "Audio bitrate is the data spent on sound per second. Speech can remain clear with less data than a track where music, room noise and several voices need to remain distinguishable."
+        },
+        {
+          "title": "Small print on screen",
+          "body": "Lower video resolution means fewer pixels to represent a screen or scene. For a bug report, look at the error text itself; a clip can look fine at a glance while the error becomes unreadable."
+        },
+        {
+          "title": "When the budget is too tight",
+          "body": "If the recipient only needs a short incident, start with a shorter source clip prepared in your recording app. Keep the full recording separately in case someone asks what happened before or after."
+        }
+      ]
+    },
+    {
+      "id": "verified-example",
+      "title": "Work through a cutoff",
+      "body": "This arithmetic example illustrates the decision, not a measured export. Suppose an attachment form sets its ceiling at 10,000,000 bytes and you’re comparing three hypothetical results.",
+      "steps": [
+        {
+          "title": "One byte below",
+          "body": "At 9,999,999 bytes the size check passes. A passing size check still needs playable output before the file can be saved."
+        },
+        {
+          "title": "Exactly on the line",
+          "body": "At 10,000,000 bytes the size check fails. The tool requires the exact file size to be strictly below the ceiling, not equal to it."
+        },
+        {
+          "title": "One byte above",
+          "body": "At 10,000,001 bytes the check also fails. The rounded size may look identical in all three cases, so use the displayed byte count to see which side of the line the result falls on."
+        }
+      ]
+    },
+    {
+      "id": "preview-review",
+      "title": "Review the finished clip",
+      "body": "The video preview is of the same file you can save. Check it for the details the recipient actually needs, especially if they won’t have the original to refer to.",
+      "steps": [
+        {
+          "title": "Check the opening",
+          "body": "Look for the first meaningful frame. A work recording that starts with a dialog already open may need a short explanation in the message that accompanies it."
+        },
+        {
+          "title": "Listen at the important moment",
+          "body": "Jump to the instruction or conversation the clip is meant to document. Make sure the sound is in sync with the matching action, rather than judging it from the opening silence."
+        },
+        {
+          "title": "Look near the end",
+          "body": "Check that the final confirmation screen or closing statement is there. If the clip was filmed vertically, check its orientation at the point where it matters rather than relying on the thumbnail."
+        }
+      ]
+    },
+    {
+      "id": "read-failure",
+      "title": "If processing stops",
+      "body": "Browser compression uses device memory. A long clip or a high-resolution recording can exceed the space available even if the output you asked for would be small.",
+      "items": [
+        {
+          "title": "Rule out incomplete downloads",
+          "body": "If the copy on your device is still downloading from a shared folder or message, wait for it to finish. A cloud placeholder or a partial file may have a visible name without all its video data."
+        },
+        {
+          "title": "Free up memory",
+          "body": "Close other tabs running videos, calls or large documents before attempting the job again. If the same recording keeps failing, try it on a device with more available memory."
+        },
+        {
+          "title": "Distinguish the failures",
+          "body": "An unreadable source calls for a different local copy. A result that misses the ceiling calls for a different source or, if the recipient permits it, more space. Neither error means the original was changed."
+        }
+      ]
+    },
+    {
+      "id": "repeat-work",
+      "title": "For recurring attachments",
+      "body": "If you prepare the same kind of submission regularly, see [pricing for repeat work](/pricing/). This is an independent site run by its owner."
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Compress your video",
+      "body": "Return to the compressor with the limit from your destination."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does my recording get uploaded?",
+      "answer": "No. The recording is processed on your device. See [how we handle your files and site data](/privacy/) for the distinction between the video and ordinary site traffic."
+    },
+    {
+      "question": "Can I leave the page while it’s working?",
+      "answer": "Keep the page open while it works. On a phone, switching apps or locking the screen may pause the browser, so don’t rely on the job finishing in the background."
+    },
+    {
+      "question": "Will sending the saved file through a chat app keep it the same size?",
+      "answer": "Not always. Some messaging apps create their own copy when you send a video. If you need the recipient to get the same file, check whether your app offers to send it as a document or file attachment."
+    },
+    {
+      "question": "Why is my short screen recording already small?",
+      "answer": "A mostly static screen can be easy to encode. Repeated areas of an image can be described without storing a full new picture for every frame, so a short recording of a settings panel can take less space than a clip of the same length filmed outdoors."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Video Compressor",
+        "url": "https://site.example/",
+        "applicationCategory": "MultimediaApplication",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does my recording get uploaded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The recording is processed on your device. See <a href=\"https://site.example/privacy/\">how we handle your files and site data</a> for the distinction between the video and ordinary site traffic."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I leave the page while it’s working?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Keep the page open while it works. On a phone, switching apps or locking the screen may pause the browser, so don’t rely on the job finishing in the background."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will sending the saved file through a chat app keep it the same size?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not always. Some messaging apps create their own copy when you send a video. If you need the recipient to get the same file, check whether your app offers to send it as a document or file attachment."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is my short screen recording already small?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A mostly static screen can be easy to encode. Repeated areas of an image can be described without storing a full new picture for every frame, so a short recording of a settings panel can take less space than a clip of the same length filmed outdoors."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

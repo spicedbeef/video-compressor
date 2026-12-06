@@ -1,0 +1,69 @@
+{
+  "title": "Video Compressor Privacy Policy",
+  "description": "See how Video Compressor handles local videos, site activity, support messages and payment information.",
+  "h1": "Privacy policy",
+  "heroText": "This policy covers what stays on your device and what Video Compressor handles when you use the site. This is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "files",
+      "title": "Your video files",
+      "body": "The [video compressor](/) reads the video and its file information on your device, with no upload to our servers. Temporary processing data is released when you cancel, replace or clear the file, or leave the page; you manage any copy you save."
+    },
+    {
+      "id": "activity",
+      "title": "Visits and security",
+      "body": "We count activity in aggregate without identifying you or including video details. Hosting services may process network addresses in security logs when needed to protect the site or diagnose a problem.",
+      "items": [
+        {
+          "title": "Separate records",
+          "body": "Security logs are kept apart from activity counts. Hosting services handle those logs according to their own retention settings."
+        },
+        {
+          "title": "Cookies and storage",
+          "body": "We do not use preference, analytics or advertising cookies. Aggregate counts do not use storage on your device. If you use paid sign-in or checkout, those services use the storage needed to keep your session working."
+        }
+      ]
+    },
+    {
+      "id": "billing-data",
+      "title": "Accounts and payments",
+      "body": "When you use a paid account, we use your email for sign-in, plan access and transaction notices. The hosted payment provider handles card details; we retain the order reference, billing period and plan access information for billing and required accounting.",
+      "items": [
+        {
+          "title": "Closing an account",
+          "body": "We remove account information we no longer need after closure. We keep records required by tax or accounting law for the applicable period."
+        }
+      ]
+    },
+    {
+      "id": "requests",
+      "title": "Questions and requests",
+      "body": "Use the [contact form](/contact/) to ask about, correct or request deletion of your information. Give the email associated with the account or conversation, but leave out your video and payment card details.",
+      "items": [
+        {
+          "title": "Support correspondence",
+          "body": "We use your message and contact details to reply. We clear support correspondence 90 days after the case is closed unless we have a legal obligation to keep it."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Video Compressor",
+        "item": "https://site.example/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Privacy policy",
+        "item": "https://site.example/privacy/"
+      }
+    ]
+  }
+}

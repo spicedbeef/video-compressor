@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T21:01:18.259Z",
+  "assets": {
+    "/images/detail.webp": {
+      "path": "/images/detail.webp",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A measuring tape curled into a loop, with numbered markings and fine tick marks in sharp focus.",
+      "subjectTags": [
+        "measuring tape",
+        "measurement",
+        "markings",
+        "numbers",
+        "close-up"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T21:01:18.259Z",
+      "sourceEtag": "21040a79b20e0d2560d1e62da44014dd"
+    },
+    "/images/inspection.webp": {
+      "path": "/images/inspection.webp",
+      "width": 1625,
+      "height": 1300,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Two people stand on a construction site over a dense grid of exposed steel reinforcing bars.",
+      "subjectTags": [
+        "construction site",
+        "workers",
+        "inspection",
+        "rebar",
+        "foundation"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 73,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T21:01:18.259Z",
+      "sourceEtag": "56dd6bf9215974ba7ed00cbc02728b71"
+    },
+    "/images/motion.webp": {
+      "path": "/images/motion.webp",
+      "width": 1880,
+      "height": 1255,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Two helmeted cyclists ride along a paved road beside a wooded area; one is close to the camera and one is farther ahead.",
+      "subjectTags": [
+        "cyclists",
+        "bicycles",
+        "road",
+        "forest",
+        "motion"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 91,
+      "suitableRoles": [
+        "atmospheric-background",
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T21:01:18.259Z",
+      "sourceEtag": "87dd3e441fbd1b1b3b294168e6143ef9"
+    },
+    "/images/record.webp": {
+      "path": "/images/record.webp",
+      "width": 1880,
+      "height": 1262,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A smartphone mounted on a support displays a camera recording interface and a view of hands working at a table.",
+      "subjectTags": [
+        "smartphone",
+        "video recording",
+        "camera interface",
+        "tripod",
+        "filming"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T21:01:18.259Z",
+      "sourceEtag": "c8213165958641d25bdc4006d876f72b"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-06T21:01:18.259Z"
+  }
+}

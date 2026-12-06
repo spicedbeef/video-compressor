@@ -1,0 +1,12 @@
+{
+  "available": [
+    "/images/detail.webp",
+    "/images/inspection.webp",
+    "/images/motion.webp",
+    "/images/record.webp",
+    "/images/vision-manifest.json",
+    "/images/entities/batch-work.svg",
+    "/images/entities/repeat-settings.svg"
+  ],
+  "missing": []
+}

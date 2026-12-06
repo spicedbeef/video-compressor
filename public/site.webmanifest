@@ -1,0 +1,16 @@
+{
+  "name": "Video Compressor",
+  "short_name": "Video Compressor",
+  "description": "Compress a video in your browser, check its actual size and preview it before saving.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4f8f6",
+  "theme_color": "#f4f8f6",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

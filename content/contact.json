@@ -1,0 +1,43 @@
+{
+  "title": "Video Compressor Contact",
+  "description": "Report a compression issue, suggest a feature, or ask about billing or privacy through the contact form.",
+  "h1": "Contact",
+  "heroText": "Use the form on this page to send a message. Include a reply address so the owner can follow up.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-send",
+      "title": "What to include",
+      "body": "Leave out passwords, full card numbers and private clips.",
+      "items": [
+        {
+          "title": "Compression problem",
+          "body": "Tell us your browser, input format and expected result. If the video preview looks wrong, include the video resolution and video bitrate if you know them, and describe what you saw."
+        },
+        {
+          "title": "Feature request",
+          "body": "Describe the job you need to finish and what you have to do by hand today."
+        },
+        {
+          "title": "Billing question",
+          "body": "Include your receipt reference if you have one and say which [plan or billing period](/pricing/) your question is about."
+        },
+        {
+          "title": "Privacy request",
+          "body": "Say what information you want reviewed or deleted. See the [privacy notice](/privacy/) for details."
+        }
+      ]
+    },
+    {
+      "id": "outside-support",
+      "title": "Rejections on other sites",
+      "body": "If a messaging app or another service rejects a file that plays on your device, ask that service which attachment rule applies."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact",
+    "url": "https://site.example/contact/"
+  }
+}
