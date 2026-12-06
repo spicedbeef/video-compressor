@@ -1,0 +1,2 @@
+import {Frame,Section} from './Parts';import type {NativeRouteProps} from './registry';
+export default function Terms({content:p}:NativeRouteProps){return <Frame p={p}><article><a href="/contact/">Contact support</a>{p.sections.map(s=><Section key={s.id} s={s}/>)}</article></Frame>}

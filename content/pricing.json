@@ -8,20 +8,6 @@
       "label": "Compress a video for free",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Choose monthly Pro",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro"
-    },
-    {
-      "label": "Choose yearly Pro",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro_yearly"
     }
   ],
   "sections": [

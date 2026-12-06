@@ -1,0 +1,2 @@
+import {Frame,Section} from './Parts';import type {NativeRouteProps} from './registry';
+export default function Pricing({content:p}:NativeRouteProps){return <Frame p={p}><p><a href="/">Use Free Compressor</a> · Pro subscriptions coming soon</p>{p.sections.map(s=><Section key={s.id} s={s}/>)}</Frame>}

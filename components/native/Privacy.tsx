@@ -1,0 +1,2 @@
+import {Frame,Section} from './Parts';import type {NativeRouteProps} from './registry';
+export default function Privacy({content:p}:NativeRouteProps){return <Frame p={p}><nav aria-label="Privacy topics">{p.sections.map(s=><p key={s.id}><a href={"#"+s.id}>{s.title}</a></p>)}</nav>{p.sections.map(s=><Section key={s.id} s={s}/>)}</Frame>}

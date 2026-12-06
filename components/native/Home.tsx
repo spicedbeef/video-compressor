@@ -1,0 +1,2 @@
+import {Frame,Section} from './Parts';import type {NativeRouteProps} from './registry';import Compressor from './Compressor';
+export default function Home({content:p}:NativeRouteProps){return <Frame p={p}><Compressor/>{p.sections.map(s=><Section key={s.id} s={s}/>)}</Frame>}

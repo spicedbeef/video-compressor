@@ -1,3 +1,8 @@
+import Home from './Home';
+import Pricing from './Pricing';
+import Privacy from './Privacy';
+import Terms from './Terms';
+import Contact from './Contact';
 import type { ComponentType } from "react";
 import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
@@ -30,4 +35,4 @@ export type NativeRouteProps = {
   config: SiteConfig;
 };
 
-export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {};
+export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {'/':Home,'/pricing/':Pricing,'/privacy/':Privacy,'/terms/':Terms,'/contact/':Contact};

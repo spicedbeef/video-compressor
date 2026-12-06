@@ -1,0 +1,2 @@
+import {Frame,Section} from './Parts';import type {NativeRouteProps} from './registry';import ContactForm from './ContactForm';
+export default function Contact({content:p}:NativeRouteProps){return <Frame p={p}><ContactForm/>{p.sections.map(s=><Section key={s.id} s={s}/>)}</Frame>}

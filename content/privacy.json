@@ -46,6 +46,11 @@
           "body": "We use your message and contact details to reply. We clear support correspondence 90 days after the case is closed unless we have a legal obligation to keep it."
         }
       ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {
