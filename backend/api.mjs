@@ -2,7 +2,7 @@ const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control
 const err=(status,error)=>json({error},status);
 export async function api(request,env,path){
  const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin)return err(403,'invalid_origin');
- if(path==='/api/auth/config')return json({google_connected:false});
+ if(path==='/api/auth/config')return json({sign_in_ready:false});
  if(path==='/api/auth/me')return json({user:null,pro:false,payments_connected:false});
  if(path==='/api/auth/logout'&&request.method==='POST')return json({ok:true});
  if(path.startsWith('/api/auth/google/'))return err(503,'google_not_connected');

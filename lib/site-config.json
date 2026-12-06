@@ -6,394 +6,220 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Video Compressor – Free Compression to a File Size Limit",
-    "description": "Use Video Compressor free for one video at a time. Check the output’s byte count and playback before saving a file that fits your limit.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Video Compressor",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "ee7835181245e863550e25ddc925a0dda3c212bcee7b63c2326543739348271b",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:94f5aa81653e5ae44264f5b5075cdf777f37b931334152b11786cb40c999a397",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-06"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Video Compressor Pricing",
-    "description": "Compare Video Compressor pricing for free browser compression and recurring batch work.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:51281139b65b1fc26fa53f045567d99d10ed2497266522443335edcccc938fa3",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-06"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Video Compressor Privacy Policy",
-    "description": "See how Video Compressor handles local videos, site activity, support messages and payment information.",
-    "index": false,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "baecfc137d430ca5f8fb6913dd861065b845217130ce4ed0bddb0b9d4958485c",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1bdd0e3efebbc51a159d45ccdc73002f64949033dc7eaef6c95959eb1034fc2e",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-06"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Video Compressor Terms",
-    "description": "Terms for using Video Compressor and sharing the files you save.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2aa3c59bfedb10dab03efb40ab89ff7c38abd9c86ef27e2506d2f74a93f7e36c",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:3bad9363aae3c3bb2e8a505ca2e017b5491236f40890079b4b233be7d9403627",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-06"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Video Compressor Contact",
-    "description": "Report a compression issue, suggest a feature, or ask about billing or privacy through the contact form.",
-    "index": false,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "2ab8c45ab89e88a4ce2a5a33cc0b1273d845e6da97c4e4172b4dfa4450de380d",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:a59f82d60ba9d3d1ad77f01532c3646c435eacf067ad92a6f1f2eebb26eb7d1a",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-06"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Video Compressor – Free Compression to a File Size Limit",
+      "description": "Use Video Compressor free for one video at a time. Check the output’s byte count and playback before saving a file that fits your limit.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Video Compressor",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "ee7835181245e863550e25ddc925a0dda3c212bcee7b63c2326543739348271b",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:94f5aa81653e5ae44264f5b5075cdf777f37b931334152b11786cb40c999a397",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Video Compressor Pricing",
+      "description": "Compare Video Compressor pricing for free browser compression and recurring batch work.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:51281139b65b1fc26fa53f045567d99d10ed2497266522443335edcccc938fa3",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Video Compressor Privacy Policy",
+      "description": "See how Video Compressor handles local videos, site activity, support messages and payment information.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "baecfc137d430ca5f8fb6913dd861065b845217130ce4ed0bddb0b9d4958485c",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1bdd0e3efebbc51a159d45ccdc73002f64949033dc7eaef6c95959eb1034fc2e",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Video Compressor Terms",
+      "description": "Terms for using Video Compressor and sharing the files you save.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2aa3c59bfedb10dab03efb40ab89ff7c38abd9c86ef27e2506d2f74a93f7e36c",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:3bad9363aae3c3bb2e8a505ca2e017b5491236f40890079b4b233be7d9403627",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Video Compressor Contact",
+      "description": "Report a compression issue, suggest a feature, or ask about billing or privacy through the contact form.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "2ab8c45ab89e88a4ce2a5a33cc0b1273d845e6da97c4e4172b4dfa4450de380d",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:a59f82d60ba9d3d1ad77f01532c3646c435eacf067ad92a6f1f2eebb26eb7d1a",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
+    }
+  ],
   "nav": [
-  {
-    "label": "Video Compressor",
-    "href": "/"
-  },
-  {
-    "label": "Contact",
-    "href": "/contact/"
-  }
-],
+    {
+      "label": "Video Compressor",
+      "href": "/"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#f4f8f6",
-  "surface": "#b9dfcf",
-  "text": "#133b32",
-  "accent": "#065842",
-  "font": "Barlow, Arial, sans-serif"
-},
-  "visual": {
-  "sectionSequence": [],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [],
-  "typeScale": 1.5,
-  "headingWeight": 600,
-  "headingCase": "none",
-  "contentMeasure": 72,
-  "maxWidth": 1160,
-  "colors": {
     "background": "#f4f8f6",
     "surface": "#b9dfcf",
     "text": "#133b32",
     "accent": "#065842",
-    "secondary": "#53796c",
-    "gradient": {
-      "angle": 180,
-      "from": "#d7e5e0",
-      "to": "#adc8c0"
+    "font": "Barlow, Arial, sans-serif"
+  },
+  "visual": {
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [],
+    "typeScale": 1.5,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 72,
+    "maxWidth": 1160,
+    "colors": {
+      "background": "#f4f8f6",
+      "surface": "#b9dfcf",
+      "text": "#133b32",
+      "accent": "#065842",
+      "secondary": "#53796c",
+      "gradient": {
+        "angle": 180,
+        "from": "#d7e5e0",
+        "to": "#adc8c0"
+      },
+      "font": "Barlow, Arial, sans-serif",
+      "headingFont": "'Barlow Semi Condensed', Arial, sans-serif"
     },
-    "font": "Barlow, Arial, sans-serif",
-    "headingFont": "'Barlow Semi Condensed', Arial, sans-serif"
-  },
-  "variantDefaults": {},
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 0.9,
-      "group": 1,
-      "section": 1.15
+    "variantDefaults": {},
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1,
+        "section": 1.15
+      },
+      "textureOpacity": 0
     },
-    "textureOpacity": 0
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "An attachment that fits",
+      "lede": "Preview the compressed MP4 and check its actual size before saving."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "An attachment that fits",
-    "lede": "Preview the compressed MP4 and check its actual size before saving."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
   "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
-      },
-      {
-        "type": "hero"
-      },
-      {
-        "type": "tool",
-        "variant": "裁止边工作台",
-        "capability": "compress-video"
-      },
-      {
-        "type": "prose",
-        "source": "size-limit"
-      },
-      {
-        "type": "prose",
-        "source": "format-compatibility"
-      },
-      {
-        "type": "prose",
-        "source": "quality-tradeoffs"
-      },
-      {
-        "type": "steps",
-        "source": "verified-example"
-      },
-      {
-        "type": "steps",
-        "source": "preview-review"
-      },
-      {
-        "type": "prose",
-        "source": "read-failure"
-      },
-      {
-        "type": "prose",
-        "source": "repeat-work"
-      },
-      {
-        "type": "faq"
-      },
-      {
-        "type": "actions",
-        "source": "back-to-tool"
-      },
-      {
-        "type": "footer"
-      }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "cards",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "faq",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "actions",
-          "variant": "working contact form data-shipsite-contact with reply addres"
-        },
-        {
-          "type": "prose",
-          "source": "what-to-send"
-        },
-        {
-          "type": "prose",
-          "source": "outside-support"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "files"
-        },
-        {
-          "type": "prose",
-          "source": "activity"
-        },
-        {
-          "type": "prose",
-          "source": "billing-data"
-        },
-        {
-          "type": "prose",
-          "source": "requests"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero"
-        },
-        {
-          "type": "prose",
-          "source": "file-rights"
-        },
-        {
-          "type": "prose",
-          "source": "sharing"
-        },
-        {
-          "type": "prose",
-          "source": "questions"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
     "root": {
       "type": "shell",
       "children": [
@@ -448,269 +274,464 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "cards",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "actions",
+            "variant": "working contact form data-shipsite-contact with reply addres"
+          },
+          {
+            "type": "prose",
+            "source": "what-to-send"
+          },
+          {
+            "type": "prose",
+            "source": "outside-support"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "files"
+          },
+          {
+            "type": "prose",
+            "source": "activity"
+          },
+          {
+            "type": "prose",
+            "source": "billing-data"
+          },
+          {
+            "type": "prose",
+            "source": "requests"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "file-rights"
+          },
+          {
+            "type": "prose",
+            "source": "sharing"
+          },
+          {
+            "type": "prose",
+            "source": "questions"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "tool",
+            "variant": "裁止边工作台",
+            "capability": "compress-video"
+          },
+          {
+            "type": "prose",
+            "source": "size-limit"
+          },
+          {
+            "type": "prose",
+            "source": "format-compatibility"
+          },
+          {
+            "type": "prose",
+            "source": "quality-tradeoffs"
+          },
+          {
+            "type": "steps",
+            "source": "verified-example"
+          },
+          {
+            "type": "steps",
+            "source": "preview-review"
+          },
+          {
+            "type": "prose",
+            "source": "read-failure"
+          },
+          {
+            "type": "prose",
+            "source": "repeat-work"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "actions",
+            "source": "back-to-tool"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "compress-video",
-    "title": "Compress video",
-    "jtbd": "Compress a readable local video into a playable MP4, show its actual byte count and preview, and let the user save that same file if it is strictly below their byte limit; otherwise report failure to meet the limit.",
-    "inputs": [
-      {
-        "id": "video",
-        "kind": "file",
-        "label": "Choose video",
-        "required": true,
-        "typical": {
-          "kind": "video",
-          "profile": "A phone recording or WebM screen capture for a work attachment."
+    {
+      "id": "compress-video",
+      "title": "Compress video",
+      "jtbd": "Compress a readable local video into a playable MP4, show its actual byte count and preview, and let the user save that same file if it is strictly below their byte limit; otherwise report failure to meet the limit.",
+      "inputs": [
+        {
+          "id": "video",
+          "kind": "file",
+          "label": "Choose video",
+          "required": true,
+          "typical": {
+            "kind": "video",
+            "profile": "A phone recording or WebM screen capture for a work attachment."
+          }
+        },
+        {
+          "id": "limit",
+          "kind": "number",
+          "label": "Size limit (bytes)",
+          "required": true
         }
+      ],
+      "output": {
+        "label": "Verified MP4",
+        "description": "Show the playable file, actual bytes, savings and Download MP4. In size-check details show the largest passing integer byte count (limit minus one); never use it as the actual size."
       },
-      {
-        "id": "limit",
-        "kind": "number",
-        "label": "Size limit (bytes)",
-        "required": true
-      }
-    ],
-    "output": {
-      "label": "Verified MP4",
-      "description": "Show the playable file, actual bytes, savings and Download MP4. In size-check details show the largest passing integer byte count (limit minus one); never use it as the actual size."
-    },
-    "acceptance": [
-      {
-        "id": "verified-attachment",
-        "given": {
-          "limit": "10000000"
+      "acceptance": [
+        {
+          "id": "verified-attachment",
+          "given": {
+            "limit": "10000000"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "9,999,999 bytes"
+            }
+          ],
+          "actions": [
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-tool-output]",
+              "attr": "data-state",
+              "value": "success",
+              "timeoutMs": 8000
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-tool-output]",
+              "contains": "Fits"
+            },
+            {
+              "do": "download",
+              "target": "Download MP4",
+              "type": "mp4",
+              "minSeconds": 1
+            }
+          ],
+          "files": {
+            "video": {
+              "name": "shipsite-test-video.mp4",
+              "mimeType": "video/mp4",
+              "base64": "AAAAGGZ0eXBpc29t"
+            }
+          }
         },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "9,999,999 bytes"
-          }
-        ],
-        "actions": [
-          {
-            "do": "click",
-            "target": "@primary"
+        {
+          "id": "impossible-cap",
+          "given": {
+            "limit": "1"
           },
-          {
-            "do": "wait-for",
-            "target": "[data-tool-output]",
-            "attr": "data-state",
-            "value": "success",
-            "timeoutMs": 8000
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Could not meet the size limit"
+            }
+          ],
+          "files": {
+            "video": {
+              "name": "shipsite-test-video.mp4",
+              "mimeType": "video/mp4",
+              "base64": "AAAAGGZ0eXBpc29t"
+            }
           },
-          {
-            "do": "assert-text",
-            "target": "[data-tool-output]",
-            "contains": "Fits"
-          },
-          {
-            "do": "download",
-            "target": "Download MP4",
-            "type": "mp4",
-            "minSeconds": 1
-          }
-        ],
-        "files": {
-          "video": {
-            "name": "shipsite-test-video.mp4",
-            "mimeType": "video/mp4",
-            "base64": "AAAAGGZ0eXBpc29t"
-          }
+          "expectedState": "error"
         }
-      },
-      {
-        "id": "impossible-cap",
-        "given": {
-          "limit": "1"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Could not meet the size limit"
-          }
-        ],
-        "files": {
-          "video": {
-            "name": "shipsite-test-video.mp4",
-            "mimeType": "video/mp4",
-            "base64": "AAAAGGZ0eXBpc29t"
-          }
-        },
-        "expectedState": "error"
-      }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Video, frames, audio and file names stay on this device."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Compress a readable local video into a playable MP4, show its actual byte count and preview, and let the user save that same file if it is strictly below their byte limit; otherwise report failure to meet the limit."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "Video, frames, audio and file names stay on this device."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Compress a readable local video into a playable MP4, show its actual byte count and preview, and let the user save that same file if it is strictly below their byte limit; otherwise report failure to meet the limit."],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in","payment_platform"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "68e76f2a6fed3e84d2a9b0c6b54c888b6b1d1335503a3c4e37f43c333e674a75",
   "assetPlan": [
-  {
-    "path": "/images/motion.webp",
-    "subject": "",
-    "purpose": "",
-    "alt": "A cyclist riding a bicycle",
-    "source": "https://images.pexels.com/photos/5807685/pexels-photo-5807685.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/a-man-riding-black-bicycle-on-roadside-5807685/",
-    "license": "pexels-license",
-    "attribution": "Pavel Danilyuk via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "preview-review",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": ""
-  },
-  {
-    "path": "/images/record.webp",
-    "subject": "",
-    "purpose": "",
-    "alt": "Recording video on a phone",
-    "source": "https://images.pexels.com/photos/37232401/pexels-photo-37232401.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/close-up-of-smartphone-filming-handwriting-37232401/",
-    "license": "pexels-license",
-    "attribution": "rakhmat suwandi via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "format-compatibility",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": ""
-  },
-  {
-    "path": "/images/detail.webp",
-    "subject": "",
-    "purpose": "",
-    "alt": "Fine markings on a measuring tape",
-    "source": "https://images.pexels.com/photos/20026508/pexels-photo-20026508.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/measuring-tape-in-black-and-white-20026508/",
-    "license": "pexels-license",
-    "attribution": "Ahsan 393 via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "quality-tradeoffs",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": ""
-  },
-  {
-    "path": "/images/inspection.webp",
-    "subject": "",
-    "purpose": "",
-    "alt": "Inspection at a construction site",
-    "source": "https://images.pexels.com/photos/37733179/pexels-photo-37733179.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/construction-site-with-two-workers-on-rebar-grid-37733179/",
-    "license": "pexels-license",
-    "attribution": "Mehmet Turgut Kirkgoz via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "repeat-work",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": ""
-  },
-  {
-    "path": "/images/entities/batch-work.svg",
-    "subject": "Working with several clips",
-    "purpose": "",
-    "alt": "Working with several clips",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "batch-work",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/repeat-settings.svg",
-    "subject": "Reusing compression settings",
-    "purpose": "",
-    "alt": "Reusing compression settings",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "repeat-settings",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/motion.webp",
+      "subject": "",
+      "purpose": "",
+      "alt": "A cyclist riding a bicycle",
+      "source": "https://images.pexels.com/photos/5807685/pexels-photo-5807685.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-man-riding-black-bicycle-on-roadside-5807685/",
+      "license": "pexels-license",
+      "attribution": "Pavel Danilyuk via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "preview-review",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": ""
+    },
+    {
+      "path": "/images/record.webp",
+      "subject": "",
+      "purpose": "",
+      "alt": "Recording video on a phone",
+      "source": "https://images.pexels.com/photos/37232401/pexels-photo-37232401.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/close-up-of-smartphone-filming-handwriting-37232401/",
+      "license": "pexels-license",
+      "attribution": "rakhmat suwandi via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "format-compatibility",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": ""
+    },
+    {
+      "path": "/images/detail.webp",
+      "subject": "",
+      "purpose": "",
+      "alt": "Fine markings on a measuring tape",
+      "source": "https://images.pexels.com/photos/20026508/pexels-photo-20026508.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/measuring-tape-in-black-and-white-20026508/",
+      "license": "pexels-license",
+      "attribution": "Ahsan 393 via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "quality-tradeoffs",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": ""
+    },
+    {
+      "path": "/images/inspection.webp",
+      "subject": "",
+      "purpose": "",
+      "alt": "Inspection at a construction site",
+      "source": "https://images.pexels.com/photos/37733179/pexels-photo-37733179.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/construction-site-with-two-workers-on-rebar-grid-37733179/",
+      "license": "pexels-license",
+      "attribution": "Mehmet Turgut Kirkgoz via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "repeat-work",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": ""
+    },
+    {
+      "path": "/images/entities/batch-work.svg",
+      "subject": "Working with several clips",
+      "purpose": "",
+      "alt": "Working with several clips",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "batch-work",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/repeat-settings.svg",
+      "subject": "Reusing compression settings",
+      "purpose": "",
+      "alt": "Reusing compression settings",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "repeat-settings",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#f4f8f6;--surface:#b9dfcf;--text:#133b32;--accent:#065842;--edge:#53796c;--space:8px;--section:48px;--measure:72ch;--width:1160px}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:18px/1.55 Barlow,Arial,sans-serif}.container{width:min(calc(100% - 40px),var(--width));margin-inline:auto}h1,h2,h3,.lead{text-wrap:balance}h1,h2,h3{font-family:'Barlow Semi Condensed',Arial,sans-serif;line-height:1.05}h1{font-size:clamp(44px,5vw,72px)}h2{font-size:36px}h3{font-size:24px}p,li,figcaption{text-wrap:pretty;max-width:var(--measure)}small{font-size:15px}button,input,select,textarea{font:inherit}button,.button{min-height:48px;padding:10px 24px;border-radius:8px}.primary{border:0;background:var(--accent);color:white}.primary:hover{background:#064532}.primary:active{background:#043827;transform:translateY(2px)}.primary[aria-disabled=true],button:disabled{background:#a1c6b7;color:#315747}:focus-visible{outline:3px solid #065842;outline-offset:4px}.workbench{background:var(--surface);padding:24px;border-radius:18px}.drop{border:2px dashed var(--edge)}.drop.drag-over{border:3px solid var(--accent);background:#a7d5c3}input,select,textarea{border:2px solid var(--edge);min-height:48px;border-radius:8px;padding:8px 12px}.reading{padding-block:var(--section)}a{color:var(--accent)}.figure{font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "compress-video"
+    "executableCapabilityIds": [
+      "compress-video"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap"],
   "ogImage": "/images/motion.webp",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Workspace",
-    "links": [
-      {
-        "label": "Video Compressor",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
-    ]
-  },
-  {
-    "title": "Support",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      },
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      }
+    {
+      "title": "Workspace",
+      "links": [
+        {
+          "label": "Video Compressor",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "This is an independent site run by its owner.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
     ]
   }
-],
-  "footerNote": "This is an independent site run by its owner."
 }
