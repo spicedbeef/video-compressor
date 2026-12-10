@@ -1,7 +1,9 @@
+import {events} from './events.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...(status===429?{'Retry-After':'600'}:{})}});
 const err=(status,error)=>json({error},status);
 export async function api(request,env,path){
  const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin)return err(403,'invalid_origin');
+ if(path==='/api/_site/events')return events(request,env.DB);
  if(path==='/api/auth/config')return json({sign_in_ready:false});
  if(path==='/api/auth/me')return json({user:null,pro:false,payments_connected:false});
  if(path==='/api/auth/logout'&&request.method==='POST')return json({ok:true});

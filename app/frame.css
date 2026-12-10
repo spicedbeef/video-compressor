@@ -1,0 +1,240 @@
+/* The page's geometry: Shipsite's layout kit (platform-owned; the builder rewrites this file from the template on
+   every build, so an edit here never ships). Owner, 2026-12-10: "在不加检查和返工的情况下，把UI和排版做的归整一点…把基建打好。
+   尤其是pc端". The kit owns widths, the page grid, the spacing and type scale and control sizing; colour, fonts, radius,
+   imagery, motion, voice and each page's composition stay with the site, whose own stylesheet sets every look. The kit
+   carries no colour, font, shadow or picture of its own: where it paints (a band, the tool's card), it reads the
+   site's variables.
+
+   - Lines: every kit block (Section, HeroTool, Header, Footer, `.ss-lines`) is a grid with three named lines:
+     `content` (80ch of prose, 36em in CJK), `feature` (1200px: the tool, cards, tables, comparisons) and `full`
+     (bands, header, footer), with a fluid gutter. `content` starts where `feature` starts and only its measure ends
+     it sooner, so prose never sits on a second, centred edge. A block only says which line it uses, so a page has
+     one left edge by construction.
+   - Compositions (no viewport media queries; each reflows by its own width): ss-stack, ss-cluster, ss-repel,
+     ss-sidebar, ss-switcher, ss-grid, ss-region, ss-band. Adapted from cube-boilerplate by Set Creative Studio
+     (https://github.com/Set-Creative-Studio/cube-boilerplate, MIT License, Copyright (c) 2023 Set Creative Studio;
+     permission is hereby granted, free of charge, to any person obtaining a copy of this software, to deal in it
+     without restriction, provided this notice is kept).
+   - Scale: Utopia fluid type (steps -1 to 5; 16px at 390 on a 1.2 ratio, 18px at 1440 on 1.25) and space (3xs to 3xl
+     and their pairs), each clamp() computed once with utopia-core's calculateClamp (ISC, Trys Mudford,
+     https://github.com/trys/utopia-core) between the widths the owner measures at, 390 and 1440. These are the only
+     sizes there are: related = xs-s, group = m-l, section = xl-2xl, gutter = s-l.
+   - Controls: 44px tall, one filled primary button whose not-ready state keeps its colour and fades with a hint, an
+     upload area at least 12rem tall, native inputs themed through accent-color.
+
+   The rules sit in the components layer: the site's own utilities and unlayered CSS win on look. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  :root {
+    --step--1: clamp(0.8333rem, 0.8086rem + 0.1016vw, 0.9rem);
+    --step-0: clamp(1rem, 0.9536rem + 0.1905vw, 1.125rem);
+    --step-1: clamp(1.2rem, 1.1234rem + 0.3143vw, 1.4063rem);
+    --step-2: clamp(1.44rem, 1.322rem + 0.4843vw, 1.7578rem);
+    --step-3: clamp(1.728rem, 1.5537rem + 0.7151vw, 2.1973rem);
+    --step-4: clamp(2.0736rem, 1.8236rem + 1.0255vw, 2.7466rem);
+    --step-5: clamp(2.4883rem, 2.1374rem + 1.4399vw, 3.4332rem);
+    --space-3xs: clamp(0.25rem, 0.2384rem + 0.0476vw, 0.2813rem);
+    --space-2xs: clamp(0.5rem, 0.4768rem + 0.0952vw, 0.5625rem);
+    --space-xs: clamp(0.75rem, 0.7152rem + 0.1429vw, 0.8438rem);
+    --space-s: clamp(1rem, 0.9536rem + 0.1905vw, 1.125rem);
+    --space-m: clamp(1.5rem, 1.4304rem + 0.2857vw, 1.6875rem);
+    --space-l: clamp(2rem, 1.9071rem + 0.381vw, 2.25rem);
+    --space-xl: clamp(3rem, 2.8607rem + 0.5714vw, 3.375rem);
+    --space-2xl: clamp(4rem, 3.8143rem + 0.7619vw, 4.5rem);
+    --space-3xl: clamp(6rem, 5.7214rem + 1.1429vw, 6.75rem);
+    --space-3xs-2xs: clamp(0.25rem, 0.1339rem + 0.4762vw, 0.5625rem);
+    --space-2xs-xs: clamp(0.5rem, 0.3723rem + 0.5238vw, 0.8438rem);
+    --space-xs-s: clamp(0.75rem, 0.6107rem + 0.5714vw, 1.125rem);
+    --space-s-m: clamp(1rem, 0.7446rem + 1.0476vw, 1.6875rem);
+    --space-m-l: clamp(1.5rem, 1.2214rem + 1.1429vw, 2.25rem);
+    --space-l-xl: clamp(2rem, 1.4893rem + 2.0952vw, 3.375rem);
+    --space-xl-2xl: clamp(3rem, 2.4429rem + 2.2857vw, 4.5rem);
+    --space-2xl-3xl: clamp(4rem, 2.9786rem + 4.1905vw, 6.75rem);
+    --space-s-l: clamp(1rem, 0.5357rem + 1.9048vw, 2.25rem);
+    --ss-related: var(--space-xs-s);
+    --ss-group: var(--space-m-l);
+    --ss-section: var(--space-xl-2xl);
+    --ss-gutter: var(--space-s-l);
+    --ss-measure: 80ch;
+    --ss-feature: 1200px;
+    --ss-lead: 880px;
+    --ss-control: 44px;
+    --ss-lines:
+      [full-start] minmax(var(--ss-gutter), 1fr)
+      [feature-start content-start] min(var(--ss-measure), 100% - 2 * var(--ss-gutter))
+      [content-end] minmax(0, calc(var(--ss-feature) - var(--ss-measure)))
+      [feature-end] minmax(var(--ss-gutter), 1fr) [full-end];
+  }
+  :where(:lang(zh), :lang(ja), :lang(ko)) { --ss-measure: 36em; }
+  :where(img, svg, video, canvas, iframe) { max-inline-size: 100%; }
+
+  /* ── Lines ─────────────────────────────────────────────────────────────── */
+  .ss-lines { display: grid; grid-template-columns: var(--ss-lines); }
+  .ss-lines > * { grid-column: content; min-inline-size: 0; }
+  .ss-lines > .ss-feature, .ss-lines > .ss-container { grid-column: feature; }
+  .ss-lines > :is(.ss-full, .ss-band) { grid-column: full; }
+  /* The one page container outside the lines: the feature width, centred. */
+  .ss-container { box-sizing: border-box; inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter)); margin-inline: auto; }
+  .ss-lines > .ss-container { inline-size: auto; margin-inline: 0; }
+
+  /* ── Compositions ──────────────────────────────────────────────────────── */
+  .ss-stack { display: flex; flex-direction: column; justify-content: flex-start; }
+  .ss-stack > * { margin-block: 0; }
+  .ss-stack > * + * { margin-block-start: var(--flow-space, var(--ss-related)); }
+  .ss-cluster { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-related)); justify-content: var(--cluster-horizontal-alignment, flex-start); align-items: var(--cluster-vertical-alignment, center); }
+  .ss-repel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: var(--repel-vertical-alignment, center); gap: var(--gutter, var(--ss-related)); }
+  .ss-repel[data-nowrap] { flex-wrap: nowrap; }
+  .ss-sidebar { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-group)); }
+  .ss-sidebar > :first-child { flex-basis: var(--sidebar-target, 20rem); flex-grow: 1; }
+  .ss-sidebar > :last-child { flex-basis: 0; flex-grow: 999; min-inline-size: var(--sidebar-content-min-width, 55%); }
+  .ss-sidebar[data-direction="rtl"] { flex-direction: row-reverse; }
+  .ss-switcher { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-group)); align-items: var(--switcher-vertical-alignment, flex-start); }
+  .ss-switcher > * { flex-grow: 1; flex-basis: calc((var(--switcher-target-container-width, 40rem) - 100%) * 999); min-inline-size: 0; }
+  .ss-switcher > :nth-last-child(n + 4), .ss-switcher > :nth-last-child(n + 4) ~ * { flex-basis: 100%; }
+  .ss-grid { display: grid; grid-template-columns: repeat(var(--grid-placement, auto-fill), minmax(min(var(--min, 16rem), 100%), 1fr)); gap: var(--gutter, var(--ss-group)); }
+  .ss-region { padding-block: var(--region-space, var(--ss-section)); }
+  .ss-band { background: var(--surface-alt, var(--surface, transparent)); }
+  .ss-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .ss-scroll > table { min-inline-size: 100%; }
+
+  /* ── Type: the scale on the kit's own blocks; the site's fonts, weights and colours are its own ─────────── */
+  :where(.ss-lines, .ss-container, .ss-tool) { font-size: var(--step-0); }
+  :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(h1, h2, h3, h4) { margin-block: 0; line-height: 1.15; text-wrap: balance; }
+  :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(p, li, figcaption, dd) { text-wrap: pretty; }
+  :where(.ss-hero) :where(h1) { font-size: var(--step-4); }
+  :where(.ss-section) :where(h1) { font-size: var(--step-4); }
+  :where(.ss-section) :where(h2) { font-size: var(--step-3); }
+  :where(.ss-section, .ss-tool) :where(h3) { font-size: var(--step-1); }
+  :where(.ss-lead, .ss-hero-lead) { font-size: var(--step-1); line-height: 1.45; }
+  :where(.ss-small) { font-size: var(--step--1); }
+
+  /* ── Section: its heading on top, its parts below, one spacing scale ───── */
+  .ss-section { padding-block: var(--ss-section); }
+  .ss-section:not(.ss-band) + .ss-section:not(.ss-band), .ss-hero + .ss-section:not(.ss-band) { padding-block-start: 0; }
+  .ss-section > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
+  .ss-section[data-reading] > .ss-container { grid-column: content; }
+  .ss-head, .ss-flow, .ss-point { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
+  .ss-head { max-inline-size: var(--ss-lead); }
+  .ss-head > *, .ss-flow > *, .ss-point > * { margin-block: 0; }
+  .ss-flow > :where(p, ul, ol, dl, blockquote) { max-inline-size: var(--ss-measure); }
+  .ss-body { display: grid; gap: var(--ss-group); }
+  .ss-body[data-aside] { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .ss-body[data-aside] > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: 55%; }
+  .ss-body[data-aside] > :last-child { flex-basis: 20rem; flex-grow: 1; }
+  .ss-closing-action { display: flex; flex-wrap: wrap; gap: var(--ss-related); }
+
+  /* ── Points and Cards: the count rule by their own width, rows aligned by subgrid ─────────────────────── */
+  .ss-set { container-type: inline-size; }
+  .ss-points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  .ss-points > li { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); align-items: baseline; }
+  .ss-points > li::before { content: "\2022"; color: var(--accent, currentColor); font-weight: 700; }
+  ol.ss-points { counter-reset: ss-point; }
+  ol.ss-points > li { counter-increment: ss-point; grid-template-columns: 1.75em minmax(0, 1fr); }
+  ol.ss-points > li::before { content: counter(ss-point) "."; }
+  .ss-point-title { font-weight: 600; }
+  .ss-cards { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  .ss-cards > :where(:has(> :nth-child(2):last-child)) { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--ss-related); }
+  .ss-cards > :where(:has(> :nth-child(3):last-child)) { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--ss-related); }
+  .ss-cards > :where(:has(> :nth-child(4):last-child)) { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--ss-related); }
+  .ss-cards > :where(*) > :where(*) { margin-block: 0; }
+  @container (min-width: 36rem) {
+    .ss-points:is([data-columns="2"], [data-columns="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ss-cards:not([data-columns="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ss-cards:not([data-columns="1"])[data-odd] > :last-child { grid-column: 1 / -1; }
+  }
+  @container (min-width: 56rem) {
+    .ss-points[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ss-cards[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ss-cards[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ss-cards:is([data-columns="3"], [data-columns="4"])[data-odd] > :last-child { grid-column: auto; }
+    .ss-cards:is([data-columns="3"], [data-columns="4"])[data-lone] > :last-child { grid-column: 1 / -1; }
+  }
+
+  /* ── The first screen: the headline, one sentence, then the tool ───────── */
+  .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: 0; }
+  .ss-hero > .ss-hero-head { grid-column: feature; display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); text-align: center; margin-block-end: var(--space-m); }
+  .ss-hero-head > * { margin-block: 0; max-inline-size: var(--ss-lead); }
+  .ss-hero > .ss-hero-tool { grid-column: feature; min-inline-size: 0; }
+
+  /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
+  .ss-tool { container: ss-tool / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
+  .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  @container ss-tool (min-width: 46rem) {
+    .ss-tool-body[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
+  .ss-tool-part > * { margin-block: 0; }
+  .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
+  .ss-field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-3xs); }
+  .ss-field > .ss-field-label { grid-column: 1 / -1; }
+  .ss-field > .ss-field-control { grid-column: 1; min-inline-size: 0; }
+  .ss-field > .ss-field-value { grid-column: 2; font-variant-numeric: tabular-nums; text-align: end; }
+  .ss-field > .ss-field-control:last-child { grid-column: 1 / -1; }
+  @container ss-tool (min-width: 32rem) {
+    .ss-fields { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+    .ss-field > .ss-field-label { grid-column: 1; }
+    .ss-field > .ss-field-control { grid-column: 2; }
+    .ss-field > .ss-field-value { grid-column: 3; }
+    .ss-field > .ss-field-control:last-child { grid-column: 2 / -1; }
+  }
+  .ss-field-control > :where(input[type="range"], select, input:not([type="checkbox"], [type="radio"]), textarea) { inline-size: 100%; }
+  .ss-tool :where(input, select, textarea, progress, meter) { accent-color: var(--accent, AccentColor); }
+  .ss-tool :where(button, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])) { min-block-size: var(--ss-control); box-sizing: border-box; }
+  .ss-tool :where(input[type="range"]) { min-block-size: 24px; }
+  .ss-tool :where(textarea) { min-block-size: 6rem; }
+  .ss-tool :where(a, button, label, summary) { min-block-size: 24px; }
+  .ss-drop { box-sizing: border-box; display: grid; place-items: center; align-content: center; gap: var(--ss-related); min-block-size: 12rem; padding: var(--space-m); border: 2px dashed var(--line, color-mix(in srgb, currentColor 30%, transparent)); border-radius: var(--radius, 12px); text-align: center; cursor: pointer; }
+  .ss-drop:focus-within, .ss-drop[data-over] { border-color: var(--accent, currentColor); }
+  .ss-primary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-block-size: var(--ss-control); padding-inline: var(--space-m); border: 0; border-radius: var(--radius-control, var(--radius, 8px)); background: var(--accent, CanvasText); color: var(--on-accent, Canvas); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .ss-primary:where(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: not-allowed; }
+  .ss-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); }
+  .ss-hint { margin: 0; font-size: var(--step--1); color: var(--text-muted, inherit); }
+
+  /* ── Header and footer ─────────────────────────────────────────────────── */
+  .ss-header { position: relative; z-index: 20; container: ss-header / inline-size; }
+  .ss-header-row { grid-column: feature; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; }
+  .ss-header-row > * { flex: none; }
+  .ss-header-nav { display: flex; align-items: center; gap: var(--space-s-m); margin-inline-start: auto; min-inline-size: 0; white-space: nowrap; }
+  .ss-header-actions { display: flex; align-items: center; gap: var(--ss-related); white-space: nowrap; }
+  .ss-header-group, .ss-header-menu { position: relative; }
+  .ss-header-group > summary, .ss-header-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; }
+  .ss-header-group > summary::-webkit-details-marker, .ss-header-menu > summary::-webkit-details-marker { display: none; }
+  .ss-header-group > summary::after { content: ""; inline-size: 6px; block-size: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .ss-header-group[open] > summary::after { transform: translateY(1px) rotate(225deg); }
+  .ss-header-group:has([aria-current="page"]) > summary { color: var(--accent, inherit); }
+  .ss-header-drop, .ss-header-drawer { position: absolute; top: calc(100% + 8px); display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-s); background: var(--surface, Canvas); border: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); border-radius: var(--radius, 8px); box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
+  .ss-header-drop { inset-inline-start: 0; min-inline-size: 12rem; }
+  .ss-header-menu { display: none; }
+  .ss-header-drawer { inset-inline-end: 0; inline-size: min(20rem, 100cqi - 32px); }
+  .ss-header-drawer > * { min-block-size: 32px; display: flex; align-items: center; }
+  @container ss-header (max-width: 63.99rem) {
+    .ss-header-nav { display: none; }
+    .ss-header-actions { margin-inline-start: auto; }
+    .ss-header-menu { display: block; }
+  }
+  .ss-footer { padding-block: var(--ss-section) var(--ss-group); }
+  .ss-footer > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
+  .ss-footer-columns { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+  .ss-footer-columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ss-related); min-inline-size: 0; }
+  .ss-footer-columns > * > * { margin: 0; }
+  .ss-footer-small { display: flex; flex-wrap: wrap; gap: var(--ss-related) var(--ss-group); font-size: var(--step--1); color: var(--text-muted, inherit); }
+
+  /* ── A long read: its "On this page" index beside the prose (PageIndex.tsx). The index is fixed to the window,
+     so this one rule reads the window's width; every composition above reads its own. ─────────────────── */
+  .ss-index { display: none; }
+  .ss-index-label { margin: 0 0 var(--ss-related); padding-inline-start: 16px; font-size: var(--step--1); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted, inherit); }
+  .ss-index-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); border-inline-start: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); }
+  .ss-index-list a { display: block; margin-inline-start: -1px; padding: 2px 0 2px 15px; border-inline-start: 2px solid transparent; font-size: var(--step--1); line-height: 1.45; color: var(--text-muted, inherit); text-decoration: none; text-wrap: pretty; }
+  .ss-index-list a:hover { color: var(--text, inherit); text-decoration: underline; }
+  .ss-index-list a[aria-current] { border-inline-start-color: var(--accent, currentColor); color: var(--text, inherit); font-weight: 600; }
+  @media (min-width: 64rem) {
+    :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container {
+      grid-column: feature; display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); row-gap: var(--ss-group); align-content: start;
+    }
+    :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container > * { grid-column: 1; }
+    .ss-index { display: block; position: fixed; inset-inline: 0; top: var(--ss-sticky-top, 96px); block-size: 0; z-index: 5; pointer-events: none; }
+    .ss-index > .ss-container { display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); }
+    .ss-index-nav { grid-column: 2; max-inline-size: 18rem; max-block-size: calc(100vh - var(--ss-sticky-top, 96px) - 32px); overflow-y: auto; pointer-events: auto; }
+  }
+}
