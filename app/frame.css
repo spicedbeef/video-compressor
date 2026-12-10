@@ -151,18 +151,26 @@
     .ss-cards:is([data-columns="3"], [data-columns="4"])[data-lone] > :last-child { grid-column: 1 / -1; }
   }
 
-  /* ── The first screen: the headline, one sentence, then the tool ───────── */
+  /* ── The first screen: the headline, one sentence, then the tool, large and centred (owner, 2026-12-10:
+     「工具要简单、大方、专注、聚焦」) ─────────────────────────────────────────── */
   .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: 0; }
   .ss-hero > .ss-hero-head { grid-column: feature; display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); text-align: center; margin-block-end: var(--space-m); }
   .ss-hero-head > * { margin-block: 0; max-inline-size: var(--ss-lead); }
   .ss-hero > .ss-hero-tool { grid-column: feature; min-inline-size: 0; }
+  .ss-hero-tool .ss-tool-body:not([data-split]) .ss-action { align-items: center; text-align: center; }
 
   /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
   .ss-tool { container: ss-tool / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
   .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
   @container ss-tool (min-width: 46rem) {
     .ss-tool-body[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    /* A wide first-screen tool: the upload area grows with the screen; on a phone it keeps 12rem so the action stays in view. */
+    .ss-hero-tool .ss-drop { min-block-size: clamp(12rem, 30svh, 18rem); }
   }
+  /* The settings most visitors leave alone: one closed fold after the tool's content, labelled in the page's language. */
+  .ss-tool-more { margin-block-start: var(--ss-related); }
+  .ss-tool-more > summary { display: inline-flex; align-items: center; gap: var(--space-2xs); min-block-size: var(--ss-control); cursor: pointer; font-weight: 600; }
+  .ss-tool-more > .ss-tool-part { padding-block-start: var(--ss-related); }
   .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
   .ss-tool-part > * { margin-block: 0; }
   .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }

@@ -5,11 +5,14 @@
 // look is the site's: colour, fonts, radius, imagery, motion and every page's composition (which sections, in what
 // order, which get a band, Sidebar or Switcher or Grid) come from its own stylesheet and markup.
 //
-//   - HeroTool: the home's and a tool page's first screen, in this order: the H1 (two lines at most), one sentence
-//     (880px at most), then the tool on the feature line, its top within about 260px of a 1440x900 screen. No picture,
-//     video or aside between the headline and the tool: a visual belongs in the tool's empty state.
+//   - HeroTool: the home's and a tool page's first screen and the first block under the header, in this order: the H1
+//     (two lines at most), one sentence (880px at most), then the tool on the feature line, large and centred, its top
+//     within about 260px of a 1440x900 screen. Owner, 2026-12-10: 「工具要简单、大方、专注、聚焦」 (Pomofocus ~8M visits,
+//     the plainest first screen of three timers, against 1M and 300k). Nothing competes above the tool: no marketing
+//     hero, feature list, pricing, picture, video or aside; explanation, FAQ and SEO copy are Sections below it.
 //   - ToolFrame: the tool, one bounded frame; given `input` and `result`, they sit side by side or stacked by the
-//     frame's own width. Fields / Field: label | control | value rows on one grid, so slider tracks line up.
+//     frame's own width, the result in place. `options`: the settings most visitors leave alone, folded in one closed
+//     fold after the tool's content, labelled by `optionsLabel` in the page's language (required; no default). Fields / Field: label | control | value rows on one grid, so slider tracks line up.
 //     Dropzone and PrimaryAction: the upload area and the one filled primary button (not ready: same colour, faded,
 //     with a hint).
 //   - Section: one section on the page's lines, its heading on top, its parts below; prose reads at 80ch (36em in
@@ -56,7 +59,7 @@ export type HeroToolProps = {
   className?: string;
 };
 
-/** The first screen: the headline, one sentence, then the tool. Nothing else sits between them. */
+/** The first screen, first under the header: the headline, one sentence, then the tool. Nothing else sits above it. */
 export function HeroTool({ title, lead, children, id, className }: HeroToolProps) {
   const titleId = id ? `${id}-title` : undefined;
   return (
@@ -70,7 +73,17 @@ export function HeroTool({ title, lead, children, id, className }: HeroToolProps
   );
 }
 
-export type ToolFrameProps = {
+export type ToolFrameProps = ToolFrameBase & (
+  | { options?: undefined; optionsLabel?: undefined }
+  | {
+      /** The settings most visitors leave alone: folded in one closed <details> after the tool's content. */
+      options: ReactNode;
+      /** The fold's label in the page's language ("More options", "Plus d'options", "更多选项"): required, the kit has no default. */
+      optionsLabel: string;
+    }
+);
+
+type ToolFrameBase = {
   /** The section's anchor: the Closing's action links back to it (`#<id>`). */
   id?: string;
   /** An accessible name for the tool region, in the page's language. */
@@ -92,8 +105,8 @@ export type ToolFrameProps = {
   className?: string;
 };
 
-/** The tool: one bounded frame; input and result side by side or stacked by the frame's own width. */
-export function ToolFrame({ id, label, input, result, children, state, error, className }: ToolFrameProps) {
+/** The tool: one bounded frame; input and result side by side or stacked by the frame's own width, options folded. */
+export function ToolFrame({ id, label, input, result, options, optionsLabel, children, state, error, className }: ToolFrameProps) {
   const split = Boolean(input && result);
   return (
     <section id={id} aria-label={label} className={join("ss-tool", className)} data-operation="" data-state={state} data-error={state === "error" ? error : undefined}>
@@ -105,6 +118,12 @@ export function ToolFrame({ id, label, input, result, children, state, error, cl
         </div>
       ) : null}
       {children}
+      {options ? (
+        <details className="ss-tool-more">
+          <summary>{optionsLabel}</summary>
+          <div className="ss-tool-part">{options}</div>
+        </details>
+      ) : null}
     </section>
   );
 }
