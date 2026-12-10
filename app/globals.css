@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./frame.css";
 
 /* This site's stylesheet. It is the site's own file: its engineer writes the
    design system here (the :root values, the base styles, anything else).
@@ -48,4 +49,3 @@
   --radius-control: var(--radius-control);
 }
 
-.container p a,.container li a{text-decoration:underline}.workbench{display:flex;align-items:end;gap:18px;flex-wrap:wrap}.workbench label{display:grid;gap:6px;max-width:100%;min-width:0}.workbench input{width:100%;min-width:0}.workbench [data-tool-output]{flex-basis:100%}.container header,.container footer{padding-block:20px}
