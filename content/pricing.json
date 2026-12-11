@@ -1,8 +1,8 @@
 {
-  "title": "Video Compressor Pricing",
-  "description": "Compare Video Compressor pricing for free browser compression and recurring batch work.",
+  "title": "Video Compressor Pricing: Free Without an Account",
+  "description": "Compress one video at a time for free on your device. No account is needed. Pro batches of up to 10 files and saved presets are not yet on sale.",
   "h1": "Video Compressor Pricing",
-  "heroText": "Use Video Compressor for the occasional clip, or choose Pro if you regularly prepare several videos for the same target size.",
+  "heroText": "Video compression is free today. Compress one video at a time on your device without an account. Pro batch processing and saved presets are coming soon, not on sale.",
   "ctas": [
     {
       "label": "Compress a video for free",
@@ -65,14 +65,18 @@
     },
     {
       "id": "faq",
-      "title": "Billing questions",
-      "body": "Read the [terms of use](/terms/) before subscribing."
+      "title": "Pricing questions",
+      "body": "For future subscriptions, see the [terms of use](/terms/)."
     }
   ],
   "faq": [
     {
-      "question": "What should I check before paying?",
-      "answer": "Check the billing period on your order before you confirm it."
+      "question": "Is video compression free without an account?",
+      "answer": "Yes. You can compress a video and save the result without signing up or paying. Your file stays on your device; see [how your video is handled](/privacy/#files)."
+    },
+    {
+      "question": "Can I buy batch processing or saved presets today?",
+      "answer": "Not yet. Both planned Pro billing options include 120 uses per month, up to 10 files per batch and 10 saved presets. Neither option is on sale."
     },
     {
       "question": "Where can I ask about cancelling?",
@@ -108,10 +112,18 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What should I check before paying?",
+            "name": "Is video compression free without an account?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Check the billing period on your order before you confirm it."
+              "text": "Yes. You can compress a video and save the result without signing up or paying. Your file stays on your device; see how your video is handled."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I buy batch processing or saved presets today?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not yet. Both planned Pro billing options include 120 uses per month, up to 10 files per batch and 10 saved presets. Neither option is on sale."
             }
           },
           {

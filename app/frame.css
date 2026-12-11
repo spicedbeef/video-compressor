@@ -77,6 +77,13 @@
   /* The one page container outside the lines: the feature width, centred. */
   .ss-container { box-sizing: border-box; inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter)); margin-inline: auto; }
   .ss-lines > .ss-container { inline-size: auto; margin-inline: 0; }
+  /* The page's main is on the lines too: every child of main sits on the feature line, inside the gutter, unless it
+     draws its own lines (.ss-lines: Section, HeroTool) or asks for the full width (.ss-full, .ss-band), or wraps such
+     blocks. So nothing a page renders reaches the window's edge (Key Finder's plan cards and Audio Tools' FAQ,
+     2026-12-11, sat at x=0 outside every Section). */
+  :where(main) { display: grid; grid-template-columns: var(--ss-lines); align-content: start; }
+  :where(main) > :where(*) { grid-column: feature; min-inline-size: 0; }
+  :where(main) > :where(.ss-lines, .ss-full, .ss-band, :has(> .ss-lines, > .ss-full, > .ss-band)) { grid-column: full; }
 
   /* ── Compositions ──────────────────────────────────────────────────────── */
   .ss-stack { display: flex; flex-direction: column; justify-content: flex-start; }
@@ -102,7 +109,7 @@
   :where(.ss-lines, .ss-container, .ss-tool) { font-size: var(--step-0); }
   :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(h1, h2, h3, h4) { margin-block: 0; line-height: 1.15; text-wrap: balance; }
   :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(p, li, figcaption, dd) { text-wrap: pretty; }
-  :where(.ss-hero) :where(h1) { font-size: var(--step-4); }
+  :where(.ss-hero) :where(h1) { font-size: var(--step-3); }
   :where(.ss-section) :where(h1) { font-size: var(--step-4); }
   :where(.ss-section) :where(h2) { font-size: var(--step-3); }
   :where(.ss-section, .ss-tool) :where(h3) { font-size: var(--step-1); }
@@ -111,7 +118,7 @@
 
   /* ── Section: its heading on top, its parts below, one spacing scale ───── */
   .ss-section { padding-block: var(--ss-section); }
-  .ss-section:not(.ss-band) + .ss-section:not(.ss-band), .ss-hero + .ss-section:not(.ss-band) { padding-block-start: 0; }
+  .ss-section:not(.ss-band) + .ss-section:not(.ss-band) { padding-block-start: 0; }
   .ss-section > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
   .ss-section[data-reading] > .ss-container { grid-column: content; }
   .ss-head, .ss-flow, .ss-point { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
@@ -151,21 +158,36 @@
     .ss-cards:is([data-columns="3"], [data-columns="4"])[data-lone] > :last-child { grid-column: 1 / -1; }
   }
 
-  /* ── The first screen: the headline, one sentence, then the tool, large and centred (owner, 2026-12-10:
-     「工具要简单、大方、专注、聚焦」) ─────────────────────────────────────────── */
-  .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: 0; }
-  .ss-hero > .ss-hero-head { grid-column: feature; display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); text-align: center; margin-block-end: var(--space-m); }
-  .ss-hero-head > * { margin-block: 0; max-inline-size: var(--ss-lead); }
-  .ss-hero > .ss-hero-tool { grid-column: feature; min-inline-size: 0; }
+  /* ── The first screen is the tool (owner, 2026-12-11, on BPM Finder: 「工具要保持极致的简洁，极致的大，上面不要放乱七八糟的
+     文字，首屏应该尽快出现，SEO文字放在工具下方做好排版」; 12-10: 「工具要简单、大方、专注、聚焦」): one compact H1 line, then the
+     tool, large and centred, filling the first screen at 1440 and on a phone. The short answer (HeroTool's `intro`) and
+     anything else written into the head (a sentence, an eyebrow, a badge, a picture) fall in below the tool, on the
+     content line: the head is not a box of its own, its H1 is the only part placed above the tool. ─────────────── */
+  .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: var(--ss-related); }
+  .ss-hero > .ss-hero-head { display: contents; }
+  .ss-hero-head > * { grid-column: content; order: 3; margin-block: 0; }
+  .ss-hero-head > :is(h1, :has(h1)) { grid-column: feature; order: 1; justify-self: center; max-inline-size: var(--ss-lead); text-align: center; margin-block-end: var(--space-2xs-xs); }
+  .ss-hero > .ss-hero-tool { grid-column: feature; order: 2; min-inline-size: 0; margin-block-end: calc(var(--ss-group) - var(--ss-related)); }
+  .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
+  .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
+  .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; min-block-size: calc(100vh - var(--ss-first-screen-top, 11rem)); min-block-size: calc(100svh - var(--ss-first-screen-top, 11rem)); }
   .ss-hero-tool .ss-tool-body:not([data-split]) .ss-action { align-items: center; text-align: center; }
+  /* The main control is large: the tool's body takes the frame's room, an upload area grows into it (at least a third of
+     a phone's screen, more on a wide tool), the parts' other content sits centred in theirs, and the one button is taller. */
+  .ss-hero-tool .ss-tool > .ss-tool-body { flex-grow: 1; }
+  .ss-hero-tool .ss-tool-body[data-split] { align-items: stretch; }
+  .ss-hero-tool .ss-tool-body > .ss-tool-part { justify-content: center; }
+  .ss-hero-tool .ss-tool-part > .ss-drop { flex-grow: 1; }
+  .ss-hero-tool .ss-drop { min-block-size: clamp(12rem, 32svh, 22rem); }
+  .ss-hero-tool .ss-primary { min-block-size: 3.5rem; padding-inline: var(--space-l); font-size: var(--step-1); }
 
   /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
   .ss-tool { container: ss-tool / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
   .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
   @container ss-tool (min-width: 46rem) {
     .ss-tool-body[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-    /* A wide first-screen tool: the upload area grows with the screen; on a phone it keeps 12rem so the action stays in view. */
-    .ss-hero-tool .ss-drop { min-block-size: clamp(12rem, 30svh, 18rem); }
+    /* A wide first-screen tool: the upload area grows with the screen. */
+    .ss-hero-tool .ss-drop { min-block-size: clamp(14rem, 40svh, 26rem); }
   }
   /* The settings most visitors leave alone: one closed fold after the tool's content, labelled in the page's language. */
   .ss-tool-more { margin-block-start: var(--ss-related); }
@@ -198,6 +220,58 @@
   .ss-primary:where(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: not-allowed; }
   .ss-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); }
   .ss-hint { margin: 0; font-size: var(--step--1); color: var(--text-muted, inherit); }
+
+  /* ── The parts every site needs and agents used to invent class names for (ss-faq, ss-plan-grid, ss-brand,
+     kf-file-input on 2026-12-11, styled by nothing): Brand, Faq, Plans / PlanCard, the file button and the secondary
+     button. Geometry and states only; every colour, border and radius reads the site's own variables. ─────────── */
+  .ss-secondary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-block-size: var(--ss-control); padding-inline: var(--space-m); border: 1px solid var(--line, color-mix(in srgb, currentColor 30%, transparent)); border-radius: var(--radius-control, var(--radius, 8px)); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .ss-secondary:where(:hover, :focus-visible) { border-color: var(--accent, currentColor); }
+  /* A native file input inside a label (the Choose file button) or a Dropzone with its own button: the button shows, the
+     browser's "Choose File / No file chosen" does not. */
+  :where(label, .ss-drop:has(label, button)) :where(input[type="file"]) { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
+  :where(label:has(input[type="file"]:focus-visible)) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+  .ss-file { position: relative; }
+  .ss-brand { display: inline-flex; align-items: center; gap: var(--space-2xs); color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ss-brand-mark { display: inline-flex; flex: none; }
+  .ss-brand-mark > :where(img, svg) { display: block; block-size: 32px; inline-size: auto; }
+  .ss-faq { display: flex; flex-direction: column; border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(.ss-faq-item, .ss-section details:not([class])) { border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(.ss-faq-item, .ss-section details:not([class])) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); min-block-size: var(--ss-control); padding-block: var(--space-xs-s); cursor: pointer; font-weight: 600; list-style: none; }
+  :where(.ss-faq-item, .ss-section details:not([class])) > summary::-webkit-details-marker { display: none; }
+  :where(.ss-faq-item, .ss-section details:not([class])) > summary::after { content: "+"; flex: none; font-weight: 400; color: var(--text-muted, inherit); }
+  :where(.ss-faq-item, .ss-section details:not([class]))[open] > summary::after { content: "\2212"; }
+  :where(.ss-faq-item, .ss-section details:not([class])) > :not(summary) { margin-block: 0 var(--space-s-m); }
+  .ss-faq-answer { display: flex; flex-direction: column; gap: var(--ss-related); }
+  .ss-faq-answer > * { margin-block: 0; }
+  .ss-plans-wrap { display: flex; flex-direction: column; gap: var(--ss-group); }
+  .ss-plan-periods { display: inline-flex; align-self: center; gap: 0; margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
+  .ss-plan-periods > label { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
+  .ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); }
+  /* The switch is its two labels: the radio's own dot does not show (Tempo Finder lab, 2026-12-11). */
+  .ss-plan-periods input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+  .ss-plan-periods > label:has(input:focus-visible) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+  .ss-plans { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: stretch; }
+  .ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
+  .ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
+  .ss-plan { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-m-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); }
+  .ss-plan[data-featured] { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); }
+  .ss-plan > * { margin-block: 0; }
+  .ss-plan-name { font-size: var(--step-1); }
+  .ss-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs); }
+  .ss-plan-amount { font-size: var(--step-4); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ss-plan-period, .ss-plan-terms { font-size: var(--step--1); color: var(--text-muted, inherit); }
+  .ss-plan-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
+  .ss-plan-features > li { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); }
+  .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
+  .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
+  .ss-plan-action > :where(a, button) { inline-size: 100%; }
+  /* Tables read in aligned rows; footer lists are plain link lists. */
+  :where(.ss-section, .ss-container, .ss-tool) :where(table) { border-collapse: collapse; inline-size: 100%; }
+  :where(.ss-section, .ss-container, .ss-tool) :where(th, td) { padding: var(--space-2xs) var(--space-s); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(.ss-section, .ss-container, .ss-tool) :where(th) { font-weight: 600; }
+  :where(.ss-footer) :where(ul, ol) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); }
+  :where(.ss-footer) :where(a) { color: inherit; text-decoration: none; }
+  :where(.ss-footer) :where(a:hover) { text-decoration: underline; }
 
   /* ── Header and footer ─────────────────────────────────────────────────── */
   .ss-header { position: relative; z-index: 20; container: ss-header / inline-size; }
@@ -246,3 +320,8 @@
     .ss-index-nav { grid-column: 2; max-inline-size: 18rem; max-block-size: calc(100vh - var(--ss-sticky-top, 96px) - 32px); overflow-y: auto; pointer-events: auto; }
   }
 }
+
+/* Outside the layer on purpose: a site's unlayered `a { color: var(--accent) }` beat the layered button colour, so a
+   link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
+   read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
+.ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }

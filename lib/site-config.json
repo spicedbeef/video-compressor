@@ -47,8 +47,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Video Compressor Pricing",
-      "description": "Compare Video Compressor pricing for free browser compression and recurring batch work.",
+      "title": "Video Compressor Pricing: Free Without an Account",
+      "description": "Compress one video at a time for free on your device. No account is needed. Pro batches of up to 10 files and saved presets are not yet on sale.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -71,7 +71,7 @@
       "copyContractRef": "copy:51281139b65b1fc26fa53f045567d99d10ed2497266522443335edcccc938fa3",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/privacy/",
@@ -99,7 +99,7 @@
       "copyContractRef": "copy:1bdd0e3efebbc51a159d45ccdc73002f64949033dc7eaef6c95959eb1034fc2e",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/terms/",

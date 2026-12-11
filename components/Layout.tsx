@@ -5,11 +5,14 @@
 // look is the site's: colour, fonts, radius, imagery, motion and every page's composition (which sections, in what
 // order, which get a band, Sidebar or Switcher or Grid) come from its own stylesheet and markup.
 //
-//   - HeroTool: the home's and a tool page's first screen and the first block under the header, in this order: the H1
-//     (two lines at most), one sentence (880px at most), then the tool on the feature line, large and centred, its top
-//     within about 260px of a 1440x900 screen. Owner, 2026-12-10: 「工具要简单、大方、专注、聚焦」 (Pomofocus ~8M visits,
-//     the plainest first screen of three timers, against 1M and 300k). Nothing competes above the tool: no marketing
-//     hero, feature list, pricing, picture, video or aside; explanation, FAQ and SEO copy are Sections below it.
+//   - HeroTool: the home's and a tool page's first screen and the first block under the header. It takes two things:
+//     the H1, one compact line that reads as the tool's title, and the tool, large and centred on the feature line,
+//     filling the first screen at 1440 and on a phone. Owner, 2026-12-11, on BPM Finder: 「工具要保持极致的简洁，极致的大，
+//     上面不要放乱七八糟的文字，首屏应该尽快出现，SEO文字放在工具下方做好排版」 (and 12-10: 「工具要简单、大方、专注、聚焦」,
+//     Pomofocus ~8M visits, the plainest first screen of three timers). Nothing else sits above the tool: the short
+//     answer or intro is `intro`, rendered right under the tool on the content line, and explanation, FAQ, links and
+//     the rest of the SEO copy are Sections below it. A sentence, eyebrow, badge or picture written into the head
+//     (older markup, `lead`) is moved below the tool by app/frame.css.
 //   - ToolFrame: the tool, one bounded frame; given `input` and `result`, they sit side by side or stacked by the
 //     frame's own width, the result in place. `options`: the settings most visitors leave alone, folded in one closed
 //     fold after the tool's content, labelled by `optionsLabel` in the page's language (required; no default). Fields / Field: label | control | value rows on one grid, so slider tracks line up.
@@ -23,13 +26,17 @@
 //   - Closing: the page's one closing section, one line and one action. Header: the brand, at most four links and one
 //     second-level menu, the account at the right of the same row, one drawer when the header is narrow; a link that
 //     repeats the brand or points home is dropped (the brand is the way home). Footer: every inner page, in columns.
-//   - Container: the feature width, centred, for anything outside the kit's blocks.
+//   - Container: the feature width, centred, for anything outside the kit's blocks. Anything else a page puts straight
+//     in <main> sits on the feature line too (app/frame.css), so nothing reaches the window's edge.
+//   - Faq, Plans / PlanCard, Brand, Dropzone's `file` + `choose` and the ss-secondary button: the parts agents used to
+//     invent class names for that nothing styled (Key Finder, Bank Statement Converter, 2026-12-11). Copy strings in
+//     Section's lead, Points, Faq and PlanCard keep their markdown links as links (inline()).
 //   - Measurement (components/SiteEvents.tsx, mounted by Header, Footer and ToolFrame): page_view on every page, the
 //     tool's steps from ToolFrame's `state`, export on a download press, the paywall's and the buy button's marks. The
 //     site passes the tool's state and calls track() (lib/shipsite-events.ts) only for the plan's own events.
 
 import "../app/frame.css";
-import { Children, isValidElement } from "react";
+import { Children, Fragment, isValidElement } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { PageIndex } from "./PageIndex";
 import { SiteEvents } from "./SiteEvents";
@@ -49,26 +56,52 @@ export function Container({ children, className }: { children: ReactNode; classN
 }
 
 export type HeroToolProps = {
-  /** The page's H1: at most two lines on a desktop. */
+  /** The page's H1: one compact line that reads as the tool's title (it is all that sits above the tool). */
   title: ReactNode;
-  /** One sentence under it. */
-  lead?: ReactNode;
-  /** The tool (a ToolFrame), placed on the feature line right under the sentence. */
+  /** The tool (a ToolFrame), placed on the feature line right under the H1. */
   children: ReactNode;
+  /** The short answer or intro (the page's heroText): rendered right under the tool on the content line, never above it. */
+  intro?: ReactNode;
+  /** @deprecated The older name of `intro`: rendered under the tool as well. */
+  lead?: ReactNode;
   id?: string;
   className?: string;
 };
 
-/** The first screen, first under the header: the headline, one sentence, then the tool. Nothing else sits above it. */
-export function HeroTool({ title, lead, children, id, className }: HeroToolProps) {
+const MARKDOWN_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+/** Link targets copy may carry: site-relative, http(s), mailto; anything else (javascript:, data:) stays plain text. */
+const SAFE_HREF = /^(?:[/#?]|https?:\/\/|mailto:)/i;
+
+/** Copy as the plan wrote it: its markdown links ([Write to us](/contact/)) are links; anything not a string passes through. */
+export function inline(node: ReactNode): ReactNode {
+  if (typeof node !== "string" || !node.includes("](")) return node;
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const match of node.matchAll(MARKDOWN_LINK)) {
+    if (match.index > last) parts.push(node.slice(last, match.index));
+    parts.push(SAFE_HREF.test(match[2]) ? <a key={match.index} href={match[2]}>{match[1]}</a> : match[1]);
+    last = match.index + match[0].length;
+  }
+  if (last < node.length) parts.push(node.slice(last));
+  return parts;
+}
+
+/** A string is prose (a paragraph per blank-line block, its links live); anything else is the site's own markup. */
+const paragraph = (node: ReactNode) => (typeof node === "string" || typeof node === "number"
+  ? <>{String(node).split(/\n{2,}/).filter((text) => text.trim()).map((text, index) => <p key={index}>{inline(text)}</p>)}</>
+  : node);
+
+/** The first screen, first under the header: the H1 and the tool, nothing else above it; the short answer under the tool. */
+export function HeroTool({ title, intro, lead, children, id, className }: HeroToolProps) {
   const titleId = id ? `${id}-title` : undefined;
+  const below = [lead, intro].filter((node) => node !== undefined && node !== null && node !== false && node !== "");
   return (
     <section id={id} aria-labelledby={titleId} className={join("ss-hero ss-lines", className)}>
       <div className="ss-hero-head">
         <h1 id={titleId}>{title}</h1>
-        {lead ? <p className="ss-hero-lead">{lead}</p> : null}
       </div>
       <div className="ss-hero-tool">{children}</div>
+      {below.length ? <div className="ss-hero-intro">{below.map((node, index) => <Fragment key={index}>{paragraph(node)}</Fragment>)}</div> : null}
     </section>
   );
 }
@@ -144,9 +177,18 @@ export function Field({ label, htmlFor, value, children, className }: { label: R
   );
 }
 
-/** The upload area: at least 12rem tall, a visible edge, its own Choose file control inside (the site's input). */
-export function Dropzone({ children, className, over }: { children: ReactNode; className?: string; over?: boolean }) {
-  return <div className={join("ss-drop", className)} data-over={over ? "" : undefined}>{children}</div>;
+/**
+ * The upload area: at least 12rem tall, a visible edge. `file` is the site's <input type="file"> and `choose` its
+ * button's words in the page's language: the kit wraps them in one label styled as a button, so the browser's own
+ * "Choose File / No file chosen" never shows.
+ */
+export function Dropzone({ children, className, over, file, choose }: { children?: ReactNode; className?: string; over?: boolean; file?: ReactNode; choose?: ReactNode }) {
+  return (
+    <div className={join("ss-drop", className)} data-over={over ? "" : undefined}>
+      {children}
+      {file ? <label className="ss-file ss-secondary">{choose}{file}</label> : null}
+    </div>
+  );
 }
 
 /** The tool's one filled primary button. Not ready: the same colour, faded, with the hint saying what it waits for. */
@@ -181,11 +223,12 @@ const READING_TAGS = new Set(["p", "ul", "ol", "dl", "h3", "h4", "blockquote", "
 /** A part that reads in an 80ch column: prose, a list, a question. Points, Cards, tables and anything else are wide. */
 function readsInColumn(child: ReactNode): boolean {
   if (typeof child === "string" || typeof child === "number") return true;
-  return isValidElement(child) && typeof child.type === "string" && READING_TAGS.has(child.type);
+  return isValidElement(child) && (child.type === Faq || (typeof child.type === "string" && READING_TAGS.has(child.type)));
 }
 
-/** A table scrolls inside its own frame on a phone instead of widening the page. */
-function framed(child: ReactNode): ReactNode {
+/** A table scrolls inside its own frame on a phone instead of widening the page; a copy string is its paragraphs, links live. */
+function framed(child: ReactNode, index: number): ReactNode {
+  if (typeof child === "string" || typeof child === "number") return <Fragment key={`copy-${index}`}>{paragraph(child)}</Fragment>;
   return isValidElement(child) && child.type === "table" ? <div key={child.key ?? undefined} className="ss-scroll">{child}</div> : child;
 }
 
@@ -201,7 +244,7 @@ export function Section({ id, title, lead, aside, band, level = 2, className, ch
         {title || lead ? (
           <div className="ss-head">
             {title ? <Heading id={titleId}>{title}</Heading> : null}
-            {lead ? <p className="ss-lead lead">{lead}</p> : null}
+            {lead ? <p className="ss-lead lead">{inline(lead)}</p> : null}
           </div>
         ) : null}
         {body.length || aside ? (
@@ -234,8 +277,8 @@ export function Points({ items, ordered, className }: { items: readonly Point[];
         {items.map((item, index) => (
           <li key={item.key ?? index}>
             <div className="ss-point">
-              {item.title ? <strong className="ss-point-title">{item.title}</strong> : null}
-              {item.text ? <span>{item.text}</span> : null}
+              {item.title ? <strong className="ss-point-title">{inline(item.title)}</strong> : null}
+              {item.text ? <span>{inline(item.text)}</span> : null}
             </div>
           </li>
         ))}
@@ -272,6 +315,70 @@ export function Closing({ id, title, line, action, className }: { id?: string; t
     <Section id={id} title={title} lead={line} band className={join("ss-closing", className)}>
       <div className="ss-closing-action">{action}</div>
     </Section>
+  );
+}
+
+export type FaqEntry = { question: ReactNode; answer: ReactNode; key?: string };
+
+/** Questions as rows that open to their answer (the answer's markdown links live); put it in a Section. */
+export function Faq({ items, className }: { items: readonly FaqEntry[]; className?: string }) {
+  if (!items.length) return null;
+  return (
+    <div className={join("ss-faq", className)}>
+      {items.map((item, index) => (
+        <details key={item.key ?? index} className="ss-faq-item">
+          <summary>{item.question}</summary>
+          <div className="ss-faq-answer">{paragraph(item.answer)}</div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The pricing plans side by side, filling their row by their own width; put it in a Section. `periods`: the
+ * monthly / yearly switch's two labels in the page's language, which shows the cards whose `billing` matches (a card
+ * without `billing` shows under both); `defaultPeriod` is the one checked first.
+ */
+export function Plans({ children, periods, defaultPeriod = "month", className }: { children: ReactNode; periods?: { month: ReactNode; year: ReactNode }; defaultPeriod?: "month" | "year"; className?: string }) {
+  return (
+    <div className={join("ss-plans-wrap", className)}>
+      {periods ? (
+        <fieldset className="ss-plan-periods">
+          {(["month", "year"] as const).map((period) => (
+            <label key={period}><input type="radio" name="ss-billing" value={period} defaultChecked={period === defaultPeriod} />{periods[period]}</label>
+          ))}
+        </fieldset>
+      ) : null}
+      <div className="ss-plans">{children}</div>
+    </div>
+  );
+}
+
+/** One plan: its name, price and period, terms, what it includes, and its one action (the site's checkout link). */
+export function PlanCard({ name, price, period, terms, features, action, featured, billing, children, className }: {
+  name: ReactNode; price: ReactNode; period?: ReactNode; terms?: ReactNode; features?: readonly ReactNode[];
+  action?: ReactNode; featured?: boolean; billing?: "month" | "year"; children?: ReactNode; className?: string;
+}) {
+  return (
+    <article className={join("ss-plan", className)} data-featured={featured ? "" : undefined} data-billing={billing}>
+      <h3 className="ss-plan-name">{name}</h3>
+      <p className="ss-plan-price"><span className="ss-plan-amount">{price}</span>{period ? <span className="ss-plan-period">{period}</span> : null}</p>
+      {terms ? <p className="ss-plan-terms">{inline(terms)}</p> : null}
+      {features?.length ? <ul className="ss-plan-features">{features.map((feature, index) => <li key={index}>{inline(feature)}</li>)}</ul> : null}
+      {children}
+      {action ? <div className="ss-plan-action">{action}</div> : null}
+    </article>
+  );
+}
+
+/** The site's name with its mark on one line, linking home: Header's `brand`. */
+export function Brand({ name, logo, href = "/", className }: { name: ReactNode; logo?: ReactNode; href?: string; className?: string }) {
+  return (
+    <a className={join("ss-brand", className)} href={href}>
+      {logo ? <span className="ss-brand-mark" aria-hidden="true">{logo}</span> : null}
+      <span className="ss-brand-name">{name}</span>
+    </a>
   );
 }
 
