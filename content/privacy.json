@@ -2,7 +2,7 @@
   "title": "Video Compressor Privacy Policy",
   "description": "See how Video Compressor handles local videos, site activity, support messages and payment information.",
   "h1": "Privacy policy",
-  "heroText": "This policy covers what stays on your device and what Video Compressor handles when you use the site. This is an independent site run by its owner.",
+  "heroText": "Free compression runs in your browser without an account: your video stays on your device. The account and billing practices below apply only if you use a future paid plan. This is an independent site run by its owner.",
   "ctas": [],
   "sections": [
     {
@@ -70,5 +70,15 @@
         "item": "https://site.example/privacy/"
       }
     ]
-  }
+  },
+  "faq": [
+    {
+      "question": "Does the free compressor upload my video?",
+      "answer": "No. The browser reads and compresses your video locally. The site records an anonymous job summary, not the file, its name or its contents."
+    },
+    {
+      "question": "What information would a paid account require?",
+      "answer": "Paid accounts are not available today. If you subscribe in the future, we will use your email for sign-in, plan access and transaction notices. The payment provider handles card details. See [free and planned Pro features](/pricing/)."
+    }
+  ]
 }

@@ -11,7 +11,7 @@
 // same step at the same moment keeps its report; the kit's is dropped, so nothing counts twice. The kit sees that
 // report wherever it went: window.__shipsiteEvents, or a fetch / sendBeacon to /api/_site/events (an older site's
 // helper posts there itself). In "aggregate" mode a browser sending Do Not Track or Global Privacy Control is not
-// counted, as the site's privacy page says.
+// counted, as the site's privacy page says. An automated browser's events are marked probe: 1 (automated()).
 import measurementMode from "./shipsite-measure-mode";
 
 type Props = Record<string, string | number | boolean>;
@@ -46,6 +46,19 @@ export function allowMeasurement(): void {
 export function privacySignal(nav: any = win()?.navigator): boolean {
   try {
     return nav?.doNotTrack === "1" || nav?.doNotTrack === "yes" || nav?.msDoNotTrack === "1" || win()?.doNotTrack === "1" || nav?.globalPrivacyControl === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A page run by automation (navigator.webdriver: every browser Shipsite drives, its QA, live and outcome checks and its
+ * agents' browser, and any bot that runs the page) is nobody's visit: its events carry probe: 1, which Shipsite's copy
+ * of the record never counts (app/lib/site-event-sync.ts). Its in-page record and preview rows stay for QA to read.
+ */
+export function automated(nav: any = win()?.navigator): boolean {
+  try {
+    return nav?.webdriver === true;
   } catch {
     return false;
   }
@@ -123,6 +136,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   const path = w.location.pathname || "/";
   const body: Props = { ...props };
   if (/^task_/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
+  if (automated()) body.probe = 1;
   const key = `${name}|${path}|${String(body.attempt_id ?? "")}`;
   const now = Date.now();
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;

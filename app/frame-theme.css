@@ -1,32 +1,13 @@
 /* The layout kit's Tailwind names (platform-owned, rewritten from the template on every build, like app/frame.css).
-   A site turns it on with one line in app/globals.css, right after @import "tailwindcss":
+   A site gets them with one line in app/globals.css, right after @import "tailwindcss":
      @import "./frame-theme.css";
-   A new site's globals.css carries that line from its first build; an older site gets it in the change that moves its
-   pages onto the kit (engine/src/layout-kit.ts LAYOUT_KIT_RELAYOUT), so its hand-written p-4, max-w-5xl and md:
-   classes never vanish under it before then.
 
-   It removes Tailwind's own geometry scales (breakpoints and the md:/lg: variants, container widths and the @-variants,
-   the numeric spacing behind p-4 and gap-6, text sizes, the default font stacks, radii and shadows) and names only
-   the kit's: spacing p-related, gap-group, py-section, px-gutter, m-s, gap-xs-s…; type text-0 to text-5, text-small
-   and text-display / text-title / text-heading / text-lead; widths max-w-content and max-w-feature. Arbitrary values ([..]) cannot be switched off; the engineer's
-   prompt forbids them. Colours stay as the site maps them. */
-@theme {
-  --breakpoint-*: initial;
-  --container-*: initial;
-  --spacing: initial;
-  --spacing-*: initial;
-  --text-*: initial;
-  --font-*: initial;
-  --radius-*: initial;
-  --shadow-*: initial;
-  --inset-shadow-*: initial;
-  --drop-shadow-*: initial;
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-}
-
+   Purely additive: it names the kit's scale beside Tailwind's own and switches nothing off (owner, 2026-12-11: the
+   styling must never vanish). Key Finder and Bank Statement Converter, 2026-12-11: with the earlier reset on, every
+   p-4, max-w-5xl and md: a page still carried styled nothing, so a site was either fully moved or partly broken.
+   Now a site's own geometry and styles always keep working, and there is no half-migrated state. Its names: spacing
+   p-related, gap-group, py-section, px-gutter, m-s, gap-xs-s…; type text-0 to text-5, text-small and text-display /
+   text-title / text-heading / text-lead; widths max-w-content and max-w-feature. Colours stay as the site maps them. */
 @theme inline {
   --spacing-0: 0px;
   --spacing-px: 1px;
