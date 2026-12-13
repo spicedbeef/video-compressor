@@ -727,6 +727,7 @@
   ],
   "footerNote": "This is an independent site run by its owner.",
   "attribution": false,
+  "contactEmail": "support@fitvideosize.com",
   "freeFirstLaunch": {
     "reason": "accounts_missing",
     "deferred": [
@@ -735,6 +736,7 @@
     ]
   },
   "analyticsTags": {
+    "ga4": "G-J0KQFJ1TGH",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "fitvideosize.com"
