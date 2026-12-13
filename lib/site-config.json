@@ -2,7 +2,7 @@
   "title": "Video Compressor",
   "description": "Compress a video in your browser, check its actual size and preview it before saving.",
   "brandName": "Video Compressor",
-  "domain": "video-compressor.shipsite-preview.dev",
+  "domain": "fitvideosize.com",
   "language": "en",
   "locales": [],
   "routes": [
@@ -728,9 +728,8 @@
   "footerNote": "This is an independent site run by its owner.",
   "attribution": false,
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in",
       "payment_platform"
     ]

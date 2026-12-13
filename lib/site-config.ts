@@ -222,7 +222,11 @@ export function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) {
     try {
-      return new URL(configured).origin;
+      // A deploy host is not the public origin once a custom domain is live.
+      const url = new URL(configured);
+      if (!/\.(workers\.dev|shipsite-preview\.dev)$/.test(url.hostname)) {
+        return url.origin;
+      }
     } catch {
       // Fall through to the contract domain when the build-time override is invalid.
     }
