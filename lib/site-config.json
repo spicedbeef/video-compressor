@@ -734,5 +734,11 @@
       "payment_platform"
     ]
   },
+  "analyticsTags": {
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "fitvideosize.com"
+    }
+  },
   "googleSiteVerification": "hPqPM1Sfj9EFA_D2kv1SwhLxbKpJCzltLHOK3547kSQ"
 }
