@@ -1,34 +1,57 @@
 'use client';
 
 import { useEffect } from 'react';
-import config from '../../lib/site-config.json';
+import siteConfig from '../../lib/site-config.json';
 import { mayReport } from '../../lib/shipsite-events';
 
-type Tags = { ga4?: string; plausible?: { src: string; domain: string } };
+type Tags = {
+  ga4?: string;
+  clarity?: string;
+  gtm?: string;
+  cloudflare?: string;
+  plausible?: { src: string; domain: string };
+};
+type Clarity = ((...args: unknown[]) => void) & { q?: IArguments[] };
+let loaded = false;
 
 export default function VisitorTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== 'production' || !mayReport()) return;
-    const { ga4, plausible } = (config as { analyticsTags?: Tags }).analyticsTags ?? {};
-    function load(src: string, domain?: string) {
+    if (process.env.NEXT_PUBLIC_BUILD_ENV !== 'production' || loaded || !mayReport()) return;
+    const tags: Tags | undefined = siteConfig.analyticsTags;
+    if (!tags) return;
+    loaded = true;
+    const { ga4, clarity, gtm, cloudflare, plausible } = tags;
+    const w = window as Window & {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+      clarity?: Clarity;
+    };
+    function load(src: string, domain?: string, token?: string) {
       const script = document.createElement('script');
       script.async = true;
       script.src = src;
-      if (domain) script.dataset.domain = domain;
+      if (domain) script.setAttribute('data-domain', domain);
+      if (token) script.setAttribute('data-cf-beacon', JSON.stringify({ token }));
       document.head.appendChild(script);
     }
-    if (plausible && !document.querySelector('script[data-domain]')) {
-      load(plausible.src, plausible.domain);
-    }
-    const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
-    if (ga4 && /^G-[A-Z0-9]+$/.test(ga4) && !w.gtag) {
-      const queue = w.dataLayer ??= [];
-      w.gtag = function () { queue.push(arguments); };
+    if (plausible?.src && plausible.domain) load(plausible.src, plausible.domain);
+    if (ga4) {
+      w.dataLayer ||= [];
+      w.gtag = function () { w.dataLayer!.push(arguments); };
       w.gtag('js', new Date());
-      // SiteEvents mounts first, before gtag can receive its initial page_view.
       w.gtag('config', ga4);
       load(`https://www.googletagmanager.com/gtag/js?id=${ga4}`);
     }
+    if (clarity) {
+      w.clarity ||= function () { (w.clarity!.q ||= []).push(arguments); };
+      load(`https://www.clarity.ms/tag/${clarity}`);
+    }
+    if (gtm) {
+      w.dataLayer ||= [];
+      w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      load(`https://www.googletagmanager.com/gtm.js?id=${gtm}`);
+    }
+    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', undefined, cloudflare);
   }, []);
   return null;
 }
