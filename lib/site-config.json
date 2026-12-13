@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "Video Compressor – Free Compression to a File Size Limit",
-      "description": "Use Video Compressor free for one video at a time. Check the output’s byte count and playback before saving a file that fits your limit.",
+      "description": "Compress a video in your browser for free, with no upload or account. Set a file size limit, check the exact byte count and preview the MP4 before saving.",
       "index": true,
       "canonical": "/",
       "navLabel": "Video Compressor",
@@ -42,7 +42,7 @@
       "copyContractRef": "copy:94f5aa81653e5ae44264f5b5075cdf777f37b931334152b11786cb40c999a397",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-13"
     },
     {
       "path": "/pricing/",
@@ -726,6 +726,7 @@
     }
   ],
   "footerNote": "This is an independent site run by its owner.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -733,5 +734,6 @@
       "google_sign_in",
       "payment_platform"
     ]
-  }
+  },
+  "googleSiteVerification": "hPqPM1Sfj9EFA_D2kv1SwhLxbKpJCzltLHOK3547kSQ"
 }

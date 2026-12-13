@@ -1,6 +1,9 @@
 import { siteConfig } from "@/lib/site-config";
 import { recipeStyles } from "@/components/native/recipe-styles";
 import { staticAssetHref } from "@/lib/static-assets";
+import { Brand, Footer, Header, Section } from "@/components/Layout";
+import "./frame.css";
+import "./globals.css";
 
 // Why this file exists at all.
 //
@@ -22,21 +25,21 @@ import { staticAssetHref } from "@/lib/static-assets";
 // This file is a pinned platform shell (shared/source-patch.ts): route
 // authoring must never rewrite it.
 
-type NotFoundCopy = { title: string; heading: string; body: string; home: string; skip: string };
+type NotFoundCopy = { title: string; heading: string; body: string; home: string; skip: string; menu: string };
 
 // The primary language is en or zh; the secondary locales the platform mounts
 // under /{code}/ (shared/site-locales.ts) are covered too so a visitor who
 // mistypes a localized URL is not answered in a language the site never uses.
 // Anything else falls back to English rather than shipping a wrong-language page.
 const NOT_FOUND_COPY: Record<string, NotFoundCopy> = {
-  en: { title: "Page not found", heading: "Page not found", body: "The page you asked for does not exist or has moved.", home: "Back to home", skip: "Skip to content" },
-  zh: { title: "页面不存在", heading: "页面不存在", body: "你访问的页面不存在，或者已经移动到别处。", home: "返回首页", skip: "跳到主要内容" },
-  es: { title: "Página no encontrada", heading: "Página no encontrada", body: "La página que buscas no existe o se ha movido.", home: "Volver al inicio", skip: "Saltar al contenido" },
-  ja: { title: "ページが見つかりません", heading: "ページが見つかりません", body: "お探しのページは存在しないか、移動しました。", home: "ホームに戻る", skip: "本文へスキップ" },
-  de: { title: "Seite nicht gefunden", heading: "Seite nicht gefunden", body: "Die gesuchte Seite existiert nicht oder wurde verschoben.", home: "Zurück zur Startseite", skip: "Zum Inhalt springen" },
-  pt: { title: "Página não encontrada", heading: "Página não encontrada", body: "A página que você procura não existe ou foi movida.", home: "Voltar ao início", skip: "Ir para o conteúdo" },
-  fr: { title: "Page introuvable", heading: "Page introuvable", body: "La page demandée n'existe pas ou a été déplacée.", home: "Retour à l'accueil", skip: "Aller au contenu" },
-  ko: { title: "페이지를 찾을 수 없습니다", heading: "페이지를 찾을 수 없습니다", body: "요청하신 페이지가 없거나 다른 곳으로 옮겨졌습니다.", home: "홈으로 돌아가기", skip: "본문으로 건너뛰기" },
+  en: { title: "Page not found", heading: "Page not found", body: "The page you asked for does not exist or has moved.", home: "Back to home", skip: "Skip to content", menu: "Menu" },
+  zh: { title: "页面不存在", heading: "页面不存在", body: "你访问的页面不存在，或者已经移动到别处。", home: "返回首页", skip: "跳到主要内容", menu: "菜单" },
+  es: { title: "Página no encontrada", heading: "Página no encontrada", body: "La página que buscas no existe o se ha movido.", home: "Volver al inicio", skip: "Saltar al contenido", menu: "Menú" },
+  ja: { title: "ページが見つかりません", heading: "ページが見つかりません", body: "お探しのページは存在しないか、移動しました。", home: "ホームに戻る", skip: "本文へスキップ", menu: "メニュー" },
+  de: { title: "Seite nicht gefunden", heading: "Seite nicht gefunden", body: "Die gesuchte Seite existiert nicht oder wurde verschoben.", home: "Zurück zur Startseite", skip: "Zum Inhalt springen", menu: "Menü" },
+  pt: { title: "Página não encontrada", heading: "Página não encontrada", body: "A página que você procura não existe ou foi movida.", home: "Voltar ao início", skip: "Ir para o conteúdo", menu: "Menu" },
+  fr: { title: "Page introuvable", heading: "Page introuvable", body: "La page demandée n'existe pas ou a été déplacée.", home: "Retour à l'accueil", skip: "Aller au contenu", menu: "Menu" },
+  ko: { title: "페이지를 찾을 수 없습니다", heading: "페이지를 찾을 수 없습니다", body: "요청하신 페이지가 없거나 다른 곳으로 옮겨졌습니다.", home: "홈으로 돌아가기", skip: "본문으로 건너뛰기", menu: "메뉴" },
 };
 
 // axe checks html-lang-valid as well as html-has-lang, so an unusable value in
@@ -65,6 +68,8 @@ export default function NotFound() {
   const language = documentLanguage(siteConfig.language);
   const copy = notFoundCopy(language);
   const recipeStylesHref = staticAssetHref(recipeStyles);
+  const links = siteConfig.nav.filter((item) => item.href !== "/").slice(0, 8);
+  const groups = (siteConfig.footerGroups ?? []).filter((group) => group.links?.length);
   return (
     <html lang={language}>
       <head>
@@ -76,30 +81,32 @@ export default function NotFound() {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         {/* Next serializes this tree into every page's React data, so the
             recipe is linked as the same cached file PageRenderer links
-            (Beat Maker, 2026-11-18). The page's look is the site's: the
-            platform ships no stylesheet and no layout for it. */}
+            (Beat Maker, 2026-11-18). The page's look is the site's; its
+            geometry is the layout kit's (app/frame.css). */}
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
       </head>
       <body>
-        {/* A starter 404 with the site's language: its skip link and its look are the site's to add.
-            The brand link sits in a header, so a visitor can go on from it (shared/not-found-page.ts). */}
-        <header>
-          <a href="/">{siteConfig.brandName}</a>
-        </header>
+        {/* The 404 wears the site's chrome: the kit's header and footer with the site's brand, nav and footer
+            groups, painted by app/frame.css and the site's app/globals.css (Key Finder, 2026-12-11: a bare
+            <header> and an unstyled list). The site may render its own SiteHeader and SiteFooter here instead. */}
+        <Header
+          brand={<Brand name={siteConfig.brandName} logo={siteConfig.brandLogo ? <img src={siteConfig.brandLogo} alt="" width={28} height={28} /> : null} />}
+          menuLabel={copy.menu}
+          links={links.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+        />
         <main id="main">
-          <h1>{copy.heading}</h1>
-          <p>{copy.body}</p>
-          <p><a href="/">{copy.home}</a></p>
-          {siteConfig.nav.filter((item) => item.href !== "/").length > 0 ? (
-            <nav aria-label={copy.heading}>
-              <ul>
-                {siteConfig.nav.filter((item) => item.href !== "/").slice(0, 6).map((item) => (
-                  <li key={item.href}><a href={item.href}>{item.label}</a></li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+          <Section id="not-found" title={copy.heading} level={1} lead={copy.body}>
+            <p><a className="ss-primary" href="/">{copy.home}</a></p>
+          </Section>
         </main>
+        <Footer>
+          {groups.map((group) => (
+            <div key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>{group.links.map((link) => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul>
+            </div>
+          ))}
+        </Footer>
       </body>
     </html>
   );

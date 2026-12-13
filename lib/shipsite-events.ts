@@ -9,14 +9,16 @@
 //   - paywall_shown and cta_click from the selling funnel's marks (lib/shipsite-funnel.js).
 // The site calls track(name, props) only for the plan's own events. A site whose own helper already reported the
 // same step at the same moment keeps its report; the kit's is dropped, so nothing counts twice. The kit sees that
-// report wherever it went: window.__shipsiteEvents, or a fetch / sendBeacon to /api/_site/events (an older site's
+// report on a fetch / sendBeacon to /api/_site/events (an in-memory entry alone proves no delivery; an older site's
 // helper posts there itself). In "aggregate" mode a browser sending Do Not Track or Global Privacy Control is not
 // counted, as the site's privacy page says. An automated browser's events are marked probe: 1 (automated()).
+import { eventAliases } from "./shipsite-funnel";
 import measurementMode from "./shipsite-measure-mode";
 
 type Props = Record<string, string | number | boolean>;
 type Recorded = { name: string; path: string; at: string; props?: Props; kit?: boolean };
 
+const canonical = (name: string) => Object.prototype.hasOwnProperty.call(eventAliases, name) ? eventAliases[name] : name;
 const NAME = /^[a-z][a-z0-9_]{1,39}$/;
 const ROUTE = "/api/_site/events";
 /** The same step of the same attempt on the same page within this long is one step. */
@@ -32,14 +34,27 @@ const hex = (bytes: number) => Array.from(crypto.getRandomValues(new Uint8Array(
 /** This page load's attempt id: in memory only, never kept in the browser. */
 let attempt = "";
 export function attemptId(): string {
+  if (!mayLink()) return "";
   attempt ||= hex(8);
   return attempt;
 }
 
 /** The site's consent control calls this once the visitor agrees (measurement mode "session"). */
-export function allowMeasurement(): void {
+export function allowMeasurement(allowed = true): void {
   const w = win();
-  if (w) w.__shipsiteConsent = true;
+  if (!w || measurementMode !== "session" || w.__shipsiteConsent === allowed) return;
+  w.__shipsiteConsent = allowed;
+  pending.clear();
+  last.clear();
+  ownReports.length = 0;
+  attempt = "";
+  if (!allowed) {
+    try { sessionStorage.removeItem(SID_KEY); } catch { /* storage unavailable */ }
+  }
+  w.__shipsitePageViews = 0;
+  if (mayReport()) pageView();
+  // Refresh on withdrawal too. Remove the old reference even when there is no link on screen.
+  w.__shipsiteFunnel?.refresh?.();
 }
 
 /** Do Not Track or Global Privacy Control: the aggregate mode's privacy page promises these browsers are not counted. */
@@ -64,19 +79,33 @@ export function automated(nav: any = win()?.navigator): boolean {
   }
 }
 
-/** Whether events may leave the page: never in "none", only after consent in "session", never with a privacy signal in "aggregate". */
-function mayReport(): boolean {
-  if (measurementMode === "none") return false;
+/** Anonymous counts and linking a visit to an order have separate permissions. */
+export function mayReport(): boolean {
+  if (measurementMode === "none" || privacySignal()) return false;
   if (measurementMode === "session") return win()?.__shipsiteConsent === true;
-  return !privacySignal();
+  return true;
+}
+
+function mayLink(): boolean {
+  return measurementMode === "session" && mayReport();
+}
+
+// The checkout delegate may also be installed by the site's own helper.
+// Allowing an anonymous count alone must never authorize a reference.
+const page = win();
+if (page) {
+  page.__shipsiteMeasurementAllowed = mayReport;
+  page.__shipsiteFunnelLinkAllowed = mayLink;
 }
 
 /** The visit's id, only in "session" after consent: 16 hex in sessionStorage, renewed after 30 idle minutes. */
 function visitId(): string {
-  if (measurementMode !== "session" || win()?.__shipsiteConsent !== true) return "";
+  if (!mayLink()) return "";
   try {
-    const kept = JSON.parse(sessionStorage.getItem(SID_KEY) || "null") as { id?: string; at?: number } | null;
-    const id = kept?.id && /^[0-9a-f]{16}$/.test(kept.id) && Date.now() - Number(kept.at) < IDLE_MS ? kept.id : hex(8);
+    let kept: { id?: string; at?: number } | null = null;
+    try { kept = JSON.parse(sessionStorage.getItem(SID_KEY) || "null"); } catch { /* Replace an unreadable value. */ }
+    const age = Date.now() - Number(kept?.at);
+    const id = kept?.id && /^[0-9a-f]{16}$/.test(kept.id) && age >= 0 && age < IDLE_MS ? kept.id : hex(8);
     sessionStorage.setItem(SID_KEY, JSON.stringify({ id, at: Date.now() }));
     return id;
   } catch {
@@ -87,31 +116,44 @@ function visitId(): string {
 const last = new Map<string, number>();
 
 /** Reports the site's own helper sent to the events route itself (name, when), for trackSeen; the kit's own sends excluded. */
-const ownReports: Array<{ name: string; at: number }> = [];
+const ownReports: Array<{ name: string; path: string; at: number }> = [];
+const pending = new Set<() => void>();
+function sentBySite(name: string, path: string, at: number): void {
+  ownReports.push({ name: canonical(name), path, at });
+  if (ownReports.length > 100) ownReports.shift();
+}
 let kitSending = false;
+
+function isEventsRoute(url: unknown): boolean {
+  const w = win();
+  if (!w || kitSending) return false;
+  try {
+    const href = typeof url === "string" || url instanceof URL ? String(url) : (url as { url?: string } | null)?.url;
+    if (!href) return false;
+    const target = new URL(href, w.location.href);
+    return target.origin === new URL(w.location.href).origin && target.pathname === ROUTE;
+  } catch {
+    return false;
+  }
+}
 
 /** Notes a fetch / sendBeacon to /api/_site/events the kit did not make: the site's own helper reported that event. */
 export function noteOwnReport(url: unknown, body: unknown): void {
+  if (!isEventsRoute(url)) return;
   const w = win();
-  if (!w || kitSending) return;
-  try {
-    const href = typeof url === "string" || url instanceof URL ? String(url) : (url as { url?: string } | null)?.url;
-    if (!href || new URL(href, w.location.href).pathname !== ROUTE) return;
-  } catch {
-    return;
-  }
   const at = Date.now();
+  const path = w.location.pathname || "/";
   const note = (text: string) => {
     try {
-      const sent = JSON.parse(text) as Record<string, unknown>;
-      const name = [sent?.name, sent?.eventName, sent?.event].find((value) => typeof value === "string" && NAME.test(value)) as string | undefined;
-      if (!name) return;
-      ownReports.push({ name, at });
-      if (ownReports.length > 100) ownReports.shift();
+      const body = JSON.parse(text);
+      for (const sent of Array.isArray(body?.events) ? body.events : [body]) {
+        const name = [sent?.name, sent?.eventName, sent?.event].find((value) => typeof value === "string" && NAME.test(value));
+        if (name) sentBySite(name, typeof sent.path === "string" ? sent.path : path, at);
+      }
     } catch { /* not an event body */ }
   };
   if (typeof body === "string") note(body);
-  else if (typeof Blob !== "undefined" && body instanceof Blob) body.text().then(note, () => undefined);
+  else if (typeof Blob !== "undefined" && body instanceof Blob) body.text().then(note, (): undefined => undefined);
 }
 
 /** Once per page: see the site's own fetch / sendBeacon reports, so a step its helper already sent is not sent again. */
@@ -119,26 +161,41 @@ function watchOwnReports(): void {
   const w = win();
   if (!w || w.__shipsiteOwnReports) return;
   w.__shipsiteOwnReports = true;
+  w.addEventListener?.("pagehide", () => { for (const send of pending) send(); });
+  if (measurementMode === "session") w.addEventListener?.("shipsite:analytics-consent", (event: CustomEvent) => allowMeasurement(event.detail === true));
   try {
     const send = w.fetch;
-    if (typeof send === "function") w.fetch = (...args: any[]) => { noteOwnReport(args[0], args[1]?.body); return send.apply(w, args); };
+    if (typeof send === "function") w.fetch = (...args: any[]) => {
+      const response = send.apply(w, args);
+      if (args[1]?.body && isEventsRoute(args[0])) response.then((r: Response) => { if (r.ok !== false) noteOwnReport(args[0], args[1].body); }, (): undefined => undefined);
+      return response;
+    };
     const nav = w.navigator;
     const beacon = nav?.sendBeacon;
-    if (typeof beacon === "function") nav.sendBeacon = (...args: any[]) => { noteOwnReport(args[0], args[1]); return beacon.apply(nav, args); };
+    if (typeof beacon === "function") nav.sendBeacon = (...args: any[]) => { const ok = beacon.apply(nav, args); if (ok) noteOwnReport(args[0], args[1]); return ok; };
   } catch { /* the page keeps its own fetch */ }
 }
 watchOwnReports();
 
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
-export function track(name: string, props: Props = {}, options: { kit?: boolean } = {}): void {
+export function track(name: string, props: Props = {}, options: { kit?: boolean; path?: string } = {}): void {
   const w = win();
   if (!w || !NAME.test(name)) return;
-  const path = w.location.pathname || "/";
+  name = canonical(name);
+  if (name === "cta_click") for (const send of pending) send();
+  const path = options.path || w.location.pathname || "/";
   const body: Props = { ...props };
-  if (/^task_/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
+  // Older callers can still supply their own ids. Strip these before
+  // sending an anonymous count to either the site or an analytics vendor.
+  if (!mayLink()) {
+    for (const field of Object.keys(body)) {
+      if (/^(?:sid|shipsite_sid|session_?id|attempt_?id|ref|sfr|shipsite_ref)$/i.test(field)) delete body[field];
+    }
+  } else if (/^(?:task_|cta_click$|paywall_shown$|price_view$|export$)/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
   if (automated()) body.probe = 1;
-  const key = `${name}|${path}|${String(body.attempt_id ?? "")}`;
+  const key = `${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
   const now = Date.now();
+  if (!options.kit && mayReport()) sentBySite(name, path, now);
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
@@ -148,7 +205,13 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
     try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
   }
-  const payload = JSON.stringify({ name, path, props: body, sid: visitId() });
+  const sid = visitId();
+  // A provider may return the reference even if the browser closed while
+  // reporting the CTA. Keep it on the consenting view too, first-party only.
+  const ref = sid && w.__shipsiteFunnel?.ref;
+  const firstParty = name === "page_view" && sid && typeof ref === "string" && /^[0-9a-f]{16}$/.test(ref)
+    ? { ...body, ref } : body;
+  const payload = JSON.stringify({ name, path, props: firstParty, sid });
   kitSending = true;
   try {
     try {
@@ -156,36 +219,40 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
     } catch { /* falls through to fetch */ }
     // A keepalive fetch whose answer is never read stays open, and the page never goes idle: its body is cancelled.
     w.fetch(ROUTE, { method: "POST", body: payload, keepalive: true, headers: { "content-type": "application/json" } })
-      .then((response: Response) => response.body?.cancel()).catch(() => undefined);
+      .then((response: Response) => response.body?.cancel()).catch((): undefined => undefined);
   } finally {
     kitSending = false;
   }
 }
 
-/**
- * A step the kit saw (a page view, the tool's state, a download): reported unless the site's own helper reported the
- * same name at the same moment (its window.__shipsiteEvents entry, or its own post to the events route), so a site
- * with its own helper counts once.
- */
+/** Defer only to an actual report on this page, never a queue entry or a different route.
+ * Flush on pagehide before navigation can discard the timer. A buy press goes straight to track(). */
 export function trackSeen(name: string, props: Props = {}): void {
   const w = win();
   if (!w) return;
+  // A pre-consent action must not turn into a consenting action just
+  // because the helper's duplicate-detection timer fired later.
+  if (measurementMode === "session" && !mayReport()) return;
+  const path = w.location.pathname || "/";
   const seenAt = Date.now();
-  w.setTimeout(() => {
-    const near = (at: number) => Math.abs(at - seenAt) <= OWN_HELPER_MS;
-    const own = ((w.__shipsiteEvents ?? []) as Recorded[]).some((event) => event.name === name && !event.kit && near(Date.parse(event.at)))
-      || ownReports.some((report) => report.name === name && near(report.at));
-    if (!own) track(name, props, { kit: true });
-  }, OWN_HELPER_MS);
+  if (!mayReport()) return track(name, props, { kit: true });
+  const send = () => {
+    if (!pending.delete(send)) return;
+    const own = ownReports.some((report) => report.name === canonical(name) && report.path === path && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
+    if (!own) track(name, props, { kit: true, path });
+  };
+  pending.add(send);
+  w.setTimeout(send, OWN_HELPER_MS);
 }
 
 /** page_view for the page now shown; the visit's first page says where it came from (a host and utm_source, never a URL). */
 export function pageView(): void {
   const w = win();
   if (!w) return;
+  if (measurementMode === "session" && !mayReport()) return;
   const props: Props = {};
   let host = "";
-  try { host = w.document.referrer ? new URL(w.document.referrer).hostname : ""; } catch { host = ""; }
+  try { host = w.document?.referrer ? new URL(w.document.referrer).hostname : ""; } catch { host = ""; }
   const navigation = w.performance?.getEntriesByType?.("navigation")?.[0] as { type?: string } | undefined;
   const first = !(w.__shipsitePageViews > 0);
   w.__shipsitePageViews = (w.__shipsitePageViews || 0) + 1;
@@ -195,5 +262,11 @@ export function pageView(): void {
     const utm = new URLSearchParams(w.location.search).get("utm_source");
     if (utm && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(utm)) props.utm_source = utm.toLowerCase();
   }
-  trackSeen("page_view", props);
+  // Record the entrance before the visitor can open checkout, even if
+  // navigation happens during the usual own-helper detection delay.
+  if (measurementMode === "session") track("page_view", props, { kit: true });
+  else trackSeen("page_view", props);
+  if (/^\/(?:pricing|plans)\/?$/.test(w.location.pathname) && w.document.querySelector?.("[data-shipsite-checkout], [data-shipsite-cta]")) {
+    trackSeen("price_view", { where: "pricing", moment: "page" });
+  }
 }

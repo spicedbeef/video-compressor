@@ -18,12 +18,8 @@ export function toolState(value: string | null | undefined): ToolState {
   return "idle";
 }
 
-/**
- * The one element whose state the kit reports: ToolFrame's own frame (class ss-tool) once the site passes it a state.
- * Never any [data-operation]: a site's older tool element carries data-operation and data-state of its own, and its own
- * helper may already report that tool, so watching it would count every run twice.
- */
-export const TOOL_FRAME = ".ss-tool[data-state]";
+/** ToolFrame and the native tool roots the engineer builds. A bare output or a generic data-state is not a tool. */
+export const TOOL_FRAME = ".ss-tool[data-state], [data-capability][data-operation][data-state], .capability[data-operation][data-state]";
 
 /** What one tool frame has reported in this page load. */
 export type ToolRun = { started: number; open: boolean };
@@ -46,6 +42,7 @@ export function toolStep(run: ToolRun, before: ToolState, after: ToolState, reas
     run.open = true;
     return { name: "task_start", props: run.started > 1 ? { retry: true } : {} };
   }
+  if (after === "idle") run.open = false;
   if (!run.open || (after !== "success" && after !== "error")) return null;
   run.open = false;
   return after === "success" ? { name: "task_complete", props: {} } : { name: "task_error", props: { reason: errorReason(reason) } };

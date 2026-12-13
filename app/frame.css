@@ -129,6 +129,8 @@
   .ss-body[data-aside] { display: flex; flex-wrap: wrap; align-items: flex-start; }
   .ss-body[data-aside] > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: 55%; }
   .ss-body[data-aside] > :last-child { flex-basis: 20rem; flex-grow: 1; }
+  /* Closing: its one line and its one action read as one block, closer than two parts of a section. */
+  .ss-closing > .ss-container { gap: var(--space-s-m); }
   .ss-closing-action { display: flex; flex-wrap: wrap; gap: var(--ss-related); }
 
   /* ── Points and Cards: the count rule by their own width, rows aligned by subgrid ─────────────────────── */
@@ -170,7 +172,11 @@
   .ss-hero > .ss-hero-tool { grid-column: feature; order: 2; min-inline-size: 0; margin-block-end: calc(var(--ss-group) - var(--ss-related)); }
   .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
-  .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; min-block-size: calc(100vh - var(--ss-first-screen-top, 11rem)); min-block-size: calc(100svh - var(--ss-first-screen-top, 11rem)); }
+  /* The frame fills the first screen only when its upload area can grow into that room (ToolFrame's input holding the
+     Dropzone): a frame whose content cannot grow keeps its own height, never a tall box with its content centred in
+     empty space (Key Finder, 2026-12-12: a 724px frame around 282px of tool read as a page still loading). */
+  .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; }
+  .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop) { min-block-size: calc(100vh - var(--ss-first-screen-top, 11rem)); min-block-size: calc(100svh - var(--ss-first-screen-top, 11rem)); }
   .ss-hero-tool .ss-tool-body:not([data-split]) .ss-action { align-items: center; text-align: center; }
   /* The main control is large: the tool's body takes the frame's room, an upload area grows into it (at least a third of
      a phone's screen, more on a wide tool), the parts' other content sits centred in theirs, and the one button is taller. */
@@ -231,16 +237,23 @@
   :where(label, .ss-drop:has(label, button)) :where(input[type="file"]) { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
   :where(label:has(input[type="file"]:focus-visible)) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
   .ss-file { position: relative; }
-  .ss-brand { display: inline-flex; align-items: center; gap: var(--space-2xs); color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ss-brand { display: inline-flex; align-items: center; gap: var(--space-2xs); min-inline-size: 0; color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  /* The name: one line beside its mark; a name longer than a phone's header row ends in an ellipsis instead of pushing
+     the account off the row (Pitch Changer, 2026-12-11: ss-brand-name was rendered by Brand and styled by nothing). */
+  .ss-brand-name { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+  .ss-header-row > .ss-brand { flex: 0 1 auto; }
   .ss-brand-mark { display: inline-flex; flex: none; }
   .ss-brand-mark > :where(img, svg) { display: block; block-size: 32px; inline-size: auto; }
   .ss-faq { display: flex; flex-direction: column; border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
-  :where(.ss-faq-item, .ss-section details:not([class])) { border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
-  :where(.ss-faq-item, .ss-section details:not([class])) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); min-block-size: var(--ss-control); padding-block: var(--space-xs-s); cursor: pointer; font-weight: 600; list-style: none; }
-  :where(.ss-faq-item, .ss-section details:not([class])) > summary::-webkit-details-marker { display: none; }
-  :where(.ss-faq-item, .ss-section details:not([class])) > summary::after { content: "+"; flex: none; font-weight: 400; color: var(--text-muted, inherit); }
-  :where(.ss-faq-item, .ss-section details:not([class]))[open] > summary::after { content: "\2212"; }
-  :where(.ss-faq-item, .ss-section details:not([class])) > :not(summary) { margin-block: 0 var(--space-s-m); }
+  /* A bare <details> anywhere in the page's content reads as one FAQ row (Pitch Changer, 2026-12-12: a "Common
+     questions" block written as raw details and plain text, outside every Section); one inside the tool stays the tool's. */
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) { border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(main details:not([class], .ss-tool details)):where(:not(details:not([class]) + details)) { border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); min-block-size: var(--ss-control); padding-block: var(--space-xs-s); cursor: pointer; font-weight: 600; list-style: none; }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > summary::-webkit-details-marker { display: none; }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > summary::after { content: "+"; flex: none; font-weight: 400; color: var(--text-muted, inherit); }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details))[open] > summary::after { content: "\2212"; }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > :not(summary) { margin-block: 0 var(--space-s-m); max-inline-size: var(--ss-measure); }
   .ss-faq-answer { display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-faq-answer > * { margin-block: 0; }
   .ss-plans-wrap { display: flex; flex-direction: column; gap: var(--ss-group); }
@@ -265,10 +278,28 @@
   .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
   .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
   .ss-plan-action > :where(a, button) { inline-size: 100%; }
-  /* Tables read in aligned rows; footer lists are plain link lists. */
-  :where(.ss-section, .ss-container, .ss-tool) :where(table) { border-collapse: collapse; inline-size: 100%; }
-  :where(.ss-section, .ss-container, .ss-tool) :where(th, td) { padding: var(--space-2xs) var(--space-s); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
-  :where(.ss-section, .ss-container, .ss-tool) :where(th) { font-weight: 600; }
+  /* Bare elements in the page's content look designed without a class (2026-12-12: a later change wrote a raw table,
+     details, audio or a long button label and each sat unstyled on Slowed and Reverb, Mashup Maker, BPM Finder and Bank
+     Statement Converter). Each selector is a :where() in the kit's layer, so any rule of the site's own wins.
+     Tables read in aligned rows, and on a narrow screen a table too wide for it scrolls inside its own box instead of
+     being cut at the screen's edge (a table the page wraps in .ss-scroll scrolls there already). */
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(table) { border-collapse: collapse; inline-size: 100%; }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(caption) { padding-block-end: var(--space-2xs); text-align: start; font-weight: 600; }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(th, td) { padding: var(--space-2xs) var(--space-s); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(thead th) { vertical-align: bottom; }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(th) { font-weight: 600; }
+  @media (max-width: 47.99rem) {
+    :where(main, .ss-section, .ss-container, .ss-tool) :where(table:not(.ss-scroll > table)) { display: block; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  }
+  /* A player is the column's width; a media element never pushes past its box. */
+  :where(main) :where(audio) { display: block; inline-size: 100%; max-inline-size: 100%; }
+  /* A button's label may run long ("Get Pro: $1 the first month, then $5.99 a month"): it wraps to balanced lines inside the
+     button, which grows to hold them, never past its box. */
+  :where(main) :where(button, input[type="submit"], input[type="button"], a[class*="btn"], a[class*="button"], .ss-primary, .ss-secondary) { max-inline-size: 100%; line-height: 1.25; text-wrap: balance; }
+  .ss-primary, .ss-secondary { padding-block: var(--space-3xs); text-align: center; }
+  /* A card is a bounded box with room inside its edge (Slowed and Reverb's sign-in card, 2026-12-12, had its text on
+     the border); the site's own padding wins. */
+  :where(main) :where(.card, [class$="-card"], [class*="-card "]) { box-sizing: border-box; padding: var(--space-m-l); }
   :where(.ss-footer) :where(ul, ol) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); }
   :where(.ss-footer) :where(a) { color: inherit; text-decoration: none; }
   :where(.ss-footer) :where(a:hover) { text-decoration: underline; }
@@ -325,3 +356,8 @@
    link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
    read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
 .ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }
+/* The same for the header's links: they take the bar's own colour, not the prose link colour a site gives every `a`
+   (Bank Statement Converter's 404, 2026-12-12: its `a { color: var(--accent-ink) }` painted the brand dark green on the
+   navy header, unreadable). Two element names: above a bare `a {}` rule, below any class rule of the site's. The menus
+   that open on their own surface keep the site's link colour. */
+header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-drop a, .ss-header-drawer a)) { color: inherit; text-decoration: none; }
