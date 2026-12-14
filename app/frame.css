@@ -62,7 +62,7 @@
     --ss-control: 44px;
     --ss-lines:
       [full-start] minmax(var(--ss-gutter), 1fr)
-      [feature-start content-start] min(var(--ss-measure), 100% - 2 * var(--ss-gutter))
+      [feature-start content-start] min(var(--ss-feature), var(--ss-measure), 100% - 2 * var(--ss-gutter))
       [content-end] minmax(0, calc(var(--ss-feature) - var(--ss-measure)))
       [feature-end] minmax(var(--ss-gutter), 1fr) [full-end];
   }
@@ -99,16 +99,24 @@
   .ss-switcher { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-group)); align-items: var(--switcher-vertical-alignment, flex-start); }
   .ss-switcher > * { flex-grow: 1; flex-basis: calc((var(--switcher-target-container-width, 40rem) - 100%) * 999); min-inline-size: 0; }
   .ss-switcher > :nth-last-child(n + 4), .ss-switcher > :nth-last-child(n + 4) ~ * { flex-basis: 100%; }
-  .ss-grid { display: grid; grid-template-columns: repeat(var(--grid-placement, auto-fill), minmax(min(var(--min, 16rem), 100%), 1fr)); gap: var(--gutter, var(--ss-group)); }
+  .ss-grid { display: grid; grid-template-columns: repeat(var(--grid-placement, auto-fit), minmax(min(var(--min, 16rem), 100%), 1fr)); gap: var(--gutter, var(--ss-group)); }
   .ss-region { padding-block: var(--region-space, var(--ss-section)); }
   .ss-band { background: var(--surface-alt, var(--surface, transparent)); }
   .ss-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
   .ss-scroll > table { min-inline-size: 100%; }
+  /* A result can introduce a wide table and several export actions after
+     input. Let the scroll box shrink through its nested grid parents and
+     let flex rows of actions wrap inside the tool, even on a laptop. */
+  :where(.ss-tool, .ss-hero-tool) :where(div, section, form, fieldset, article):where(:has(table)) { min-inline-size: 0; }
+  :where(.ss-tool, .ss-hero-tool) :where(div, section, footer, fieldset):where(:has(> :is(button, a[download]) ~ :is(button, a[download]))) {
+    min-inline-size: 0;
+    flex-wrap: wrap;
+  }
 
   /* ── Type: the scale on the kit's own blocks; the site's fonts, weights and colours are its own ─────────── */
   :where(.ss-lines, .ss-container, .ss-tool) { font-size: var(--step-0); }
   :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(h1, h2, h3, h4) { margin-block: 0; line-height: 1.15; text-wrap: balance; }
-  :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(p, li, figcaption, dd) { text-wrap: pretty; }
+  :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(p, li, figcaption, dd) { line-height: 1.55; text-wrap: pretty; }
   :where(.ss-hero) :where(h1) { font-size: var(--step-3); }
   :where(.ss-section) :where(h1) { font-size: var(--step-4); }
   :where(.ss-section) :where(h2) { font-size: var(--step-3); }
@@ -120,12 +128,30 @@
   .ss-section { padding-block: var(--ss-section); }
   .ss-section:not(.ss-band) + .ss-section:not(.ss-band) { padding-block-start: 0; }
   .ss-section > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
+  /* Put a short paragraph beside its title. Longer copy and expanding FAQs
+     share a centred column with the title unless the page has an index. */
+  .ss-section[data-reading] { container: ss-reading / inline-size; }
   .ss-section[data-reading] > .ss-container { grid-column: content; }
+  @container ss-reading (min-width: 60rem) {
+    .ss-section[data-brief] > .ss-container {
+      grid-column: feature;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-l-xl);
+      align-items: start;
+    }
+    .ss-section[data-reading]:not([data-brief]) > .ss-container {
+      grid-column: feature;
+      inline-size: min(100%, var(--ss-measure));
+      margin-inline: auto;
+    }
+  }
   .ss-head, .ss-flow, .ss-point { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
   .ss-head { max-inline-size: var(--ss-lead); }
   .ss-head > *, .ss-flow > *, .ss-point > * { margin-block: 0; }
   .ss-flow > :where(p, ul, ol, dl, blockquote) { max-inline-size: var(--ss-measure); }
-  .ss-body { display: grid; gap: var(--ss-group); }
+  .ss-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ss-group); min-inline-size: 0; }
+  :where(.ss-head, .ss-flow, .ss-point, .ss-hero-head, .ss-hero-intro, .ss-footer, .ss-drop) { overflow-wrap: anywhere; }
   .ss-body[data-aside] { display: flex; flex-wrap: wrap; align-items: flex-start; }
   .ss-body[data-aside] > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: 55%; }
   .ss-body[data-aside] > :last-child { flex-basis: 20rem; flex-grow: 1; }
@@ -143,9 +169,13 @@
   ol.ss-points > li::before { content: counter(ss-point) "."; }
   .ss-point-title { font-weight: 600; }
   .ss-cards { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
-  .ss-cards > :where(:has(> :nth-child(2):last-child)) { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--ss-related); }
-  .ss-cards > :where(:has(> :nth-child(3):last-child)) { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--ss-related); }
-  .ss-cards > :where(:has(> :nth-child(4):last-child)) { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--ss-related); }
+  /* Different row spans let the next card start underneath a shorter neighbour.
+     Share tracks only when every card has the same number of parts. */
+  .ss-cards > * { min-inline-size: 0; }
+  .ss-cards > :where(:has(> :nth-child(2))) { display: grid; align-content: start; row-gap: var(--ss-related); }
+  .ss-cards:where(:has(> * > :nth-child(2)):not(:has(> * > :last-child:not(:nth-child(2))))) > * { grid-row: span 2; grid-template-rows: subgrid; }
+  .ss-cards:where(:has(> * > :nth-child(3)):not(:has(> * > :last-child:not(:nth-child(3))))) > * { grid-row: span 3; grid-template-rows: subgrid; }
+  .ss-cards:where(:has(> * > :nth-child(4)):not(:has(> * > :last-child:not(:nth-child(4))))) > * { grid-row: span 4; grid-template-rows: subgrid; }
   .ss-cards > :where(*) > :where(*) { margin-block: 0; }
   @container (min-width: 36rem) {
     .ss-points:is([data-columns="2"], [data-columns="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -168,7 +198,7 @@
   .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: var(--ss-related); }
   .ss-hero > .ss-hero-head { display: contents; }
   .ss-hero-head > * { grid-column: content; order: 3; margin-block: 0; }
-  .ss-hero-head > :is(h1, :has(h1)) { grid-column: feature; order: 1; justify-self: center; max-inline-size: var(--ss-lead); text-align: center; margin-block-end: var(--space-2xs-xs); }
+  .ss-hero-head > :is(h1, :has(h1)) { grid-column: feature; order: 1; justify-self: center; max-inline-size: 100%; text-align: center; margin-block-end: var(--space-2xs-xs); }
   .ss-hero > .ss-hero-tool { grid-column: feature; order: 2; min-inline-size: 0; margin-block-end: calc(var(--ss-group) - var(--ss-related)); }
   .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
@@ -176,8 +206,8 @@
      Dropzone): a frame whose content cannot grow keeps its own height, never a tall box with its content centred in
      empty space (Key Finder, 2026-12-12: a 724px frame around 282px of tool read as a page still loading). */
   .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; }
-  .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop) { min-block-size: calc(100vh - var(--ss-first-screen-top, 11rem)); min-block-size: calc(100svh - var(--ss-first-screen-top, 11rem)); }
-  .ss-hero-tool .ss-tool-body:not([data-split]) .ss-action { align-items: center; text-align: center; }
+  .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop) { min-block-size: min(42rem, 100svh - var(--ss-first-screen-top, 11rem)); }
+  .ss-hero-tool .ss-tool-body .ss-action { align-items: center; text-align: center; }
   /* The main control is large: the tool's body takes the frame's room, an upload area grows into it (at least a third of
      a phone's screen, more on a wide tool), the parts' other content sits centred in theirs, and the one button is taller. */
   .ss-hero-tool .ss-tool > .ss-tool-body { flex-grow: 1; }
@@ -188,10 +218,17 @@
   .ss-hero-tool .ss-primary { min-block-size: 3.5rem; padding-inline: var(--space-l); font-size: var(--step-1); }
 
   /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
-  .ss-tool { container: ss-tool / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
+  .ss-tool { container: ss-tool ss-form / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
   .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  .ss-tool-body:has(> .ss-tool-part:first-child > .ss-drop) { grid-template-rows: 1fr; }
+  .ss-tool-body[data-split] > .ss-tool-part:last-child:empty { display: none; }
+  .ss-tool-body[data-split] > .ss-tool-part:last-child:has(> :only-child:is(p, [data-state="empty"])) { text-align: center; }
   @container ss-tool (min-width: 46rem) {
-    .ss-tool-body[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    /* Only a useful second surface earns half the desk. Leave a lone action,
+       hint or empty output under the input, without hiding its status text. */
+    .ss-tool-body[data-split]:not(:has(> .ss-tool-part:last-child:empty, > .ss-tool-part:last-child > :only-child:is(.ss-action, .ss-primary, p, [data-state="empty"]))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     /* A wide first-screen tool: the upload area grows with the screen. */
     .ss-hero-tool .ss-drop { min-block-size: clamp(14rem, 40svh, 26rem); }
   }
@@ -199,22 +236,25 @@
   .ss-tool-more { margin-block-start: var(--ss-related); }
   .ss-tool-more > summary { display: inline-flex; align-items: center; gap: var(--space-2xs); min-block-size: var(--ss-control); cursor: pointer; font-weight: 600; }
   .ss-tool-more > .ss-tool-part { padding-block-start: var(--ss-related); }
-  .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
+  /* In a split tool the form only gets half the frame. Keep labels above the controls in a narrow part,
+     and bound the shared label and output tracks so one long translation can't squeeze every input. */
+  .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; container: ss-form / inline-size; }
   .ss-tool-part > * { margin-block: 0; }
-  .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
+  .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(35%); column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
   .ss-field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-3xs); }
+  .ss-field-label, .ss-field-value { min-inline-size: 0; overflow-wrap: anywhere; }
   .ss-field > .ss-field-label { grid-column: 1 / -1; }
   .ss-field > .ss-field-control { grid-column: 1; min-inline-size: 0; }
   .ss-field > .ss-field-value { grid-column: 2; font-variant-numeric: tabular-nums; text-align: end; }
   .ss-field > .ss-field-control:last-child { grid-column: 1 / -1; }
-  @container ss-tool (min-width: 32rem) {
-    .ss-fields { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+  @container ss-form (min-width: 32rem) {
+    .ss-fields { grid-template-columns: fit-content(32%) minmax(0, 1fr) fit-content(24%); }
     .ss-field > .ss-field-label { grid-column: 1; }
     .ss-field > .ss-field-control { grid-column: 2; }
     .ss-field > .ss-field-value { grid-column: 3; }
     .ss-field > .ss-field-control:last-child { grid-column: 2 / -1; }
   }
-  .ss-field-control > :where(input[type="range"], select, input:not([type="checkbox"], [type="radio"]), textarea) { inline-size: 100%; }
+  .ss-field-control > :where(input[type="range"], select, input:not([type="checkbox"], [type="radio"]), textarea) { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; margin-inline: 0; }
   .ss-tool :where(input, select, textarea, progress, meter) { accent-color: var(--accent, AccentColor); }
   .ss-tool :where(button, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])) { min-block-size: var(--ss-control); box-sizing: border-box; }
   .ss-tool :where(input[type="range"]) { min-block-size: 24px; }
@@ -241,7 +281,7 @@
   /* The name: one line beside its mark; a name longer than a phone's header row ends in an ellipsis instead of pushing
      the account off the row (Pitch Changer, 2026-12-11: ss-brand-name was rendered by Brand and styled by nothing). */
   .ss-brand-name { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
-  .ss-header-row > .ss-brand { flex: 0 1 auto; }
+  .ss-header-row > .ss-brand { max-inline-size: 30%; }
   .ss-brand-mark { display: inline-flex; flex: none; }
   .ss-brand-mark > :where(img, svg) { display: block; block-size: 32px; inline-size: auto; }
   .ss-faq { display: flex; flex-direction: column; border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
@@ -306,9 +346,13 @@
 
   /* ── Header and footer ─────────────────────────────────────────────────── */
   .ss-header { position: relative; z-index: 20; container: ss-header / inline-size; }
-  .ss-header-row { grid-column: feature; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; }
+  .ss-header-row { grid-column: feature; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; container: ss-nav / inline-size; }
   .ss-header-row > * { flex: none; }
-  .ss-header-nav { display: flex; align-items: center; gap: var(--space-s-m); margin-inline-start: auto; min-inline-size: 0; white-space: nowrap; }
+  /* Reserve the brand and account first. Long labels can wrap inside their own link on one navigation row.
+     The full four links plus a group switch to the drawer earlier on small laptops. */
+  .ss-header-row > .ss-header-nav { display: flex; flex: 0 1 auto; align-items: center; gap: var(--space-xs-s); margin-inline-start: auto; min-inline-size: 0; text-wrap: balance; overflow-wrap: anywhere; }
+  .ss-header-nav > * { min-inline-size: 0; }
+  .ss-header-row:not(:has(> .ss-header-nav)) > .ss-header-actions { margin-inline-start: auto; }
   .ss-header-actions { display: flex; align-items: center; gap: var(--ss-related); white-space: nowrap; }
   .ss-header-group, .ss-header-menu { position: relative; }
   .ss-header-group > summary, .ss-header-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; }
@@ -317,13 +361,24 @@
   .ss-header-group[open] > summary::after { transform: translateY(1px) rotate(225deg); }
   .ss-header-group:has([aria-current="page"]) > summary { color: var(--accent, inherit); }
   .ss-header-drop, .ss-header-drawer { position: absolute; top: calc(100% + 8px); display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-s); background: var(--surface, Canvas); border: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); border-radius: var(--radius, 8px); box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
-  .ss-header-drop { inset-inline-start: 0; min-inline-size: 12rem; }
-  .ss-header-menu { display: none; }
-  .ss-header-drawer { inset-inline-end: 0; inline-size: min(20rem, 100cqi - 32px); }
+  .ss-header-drop, .ss-header-drawer { box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; max-block-size: calc(100svh - 6rem); overflow-y: auto; }
+  .ss-header-drop { inset-inline-end: 0; inline-size: max-content; min-inline-size: 12rem; max-inline-size: 22rem; }
+  .ss-header-menu { display: none; flex: none; }
+  .ss-header-drawer { inset-inline-end: 0; inline-size: min(20rem, 100cqi); }
   .ss-header-drawer > * { min-block-size: 32px; display: flex; align-items: center; }
-  @container ss-header (max-width: 63.99rem) {
-    .ss-header-nav { display: none; }
-    .ss-header-actions { margin-inline-start: auto; }
+  @container ss-nav (width < 68rem) {
+    .ss-header-row > .ss-header-nav:has(> :nth-child(5)) { display: none; }
+    .ss-header-nav:has(> :nth-child(5)) + .ss-header-actions { margin-inline-start: auto; }
+    .ss-header-nav:has(> :nth-child(5)) + .ss-header-actions .ss-header-menu { display: block; }
+  }
+  @container ss-header (width < 64rem) {
+    .ss-header-row { gap: var(--ss-related); }
+  }
+  @container ss-nav (width < 60rem) {
+    .ss-header-row > .ss-header-nav { display: none; }
+    .ss-header-row > :first-child:not(.ss-header-nav, .ss-header-actions) { flex-shrink: 1; min-inline-size: 0; max-inline-size: 100%; }
+    .ss-header-row > a:first-child > span:not(.ss-brand-mark) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-header-actions { margin-inline-start: auto; max-inline-size: 65%; white-space: normal; overflow-wrap: anywhere; gap: var(--space-2xs); }
     .ss-header-menu { display: block; }
   }
   .ss-footer { padding-block: var(--ss-section) var(--ss-group); }
@@ -343,7 +398,7 @@
   .ss-index-list a[aria-current] { border-inline-start-color: var(--accent, currentColor); color: var(--text, inherit); font-weight: 600; }
   @media (min-width: 64rem) {
     :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container {
-      grid-column: feature; display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); row-gap: var(--ss-group); align-content: start;
+      grid-column: feature; inline-size: auto; margin-inline: 0; display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); row-gap: var(--ss-group); align-content: start;
     }
     :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container > * { grid-column: 1; }
     .ss-index { display: block; position: fixed; inset-inline: 0; top: var(--ss-sticky-top, 96px); block-size: 0; z-index: 5; pointer-events: none; }

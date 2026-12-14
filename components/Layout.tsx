@@ -124,7 +124,7 @@ type ToolFrameBase = {
   label?: string;
   /** What the visitor gives the tool (a Dropzone, Fields, a text box). With `result`, the two share the frame. */
   input?: ReactNode;
-  /** What the tool gives back (its working state on the visitor's input, the result, the download). */
+  /** A live preview or result. Pass null before there is output, or mark its hint data-state="empty". */
   result?: ReactNode;
   /** Anything else the tool shows, below input and result (or the whole tool when it has no such split). */
   children?: ReactNode;
@@ -141,7 +141,7 @@ type ToolFrameBase = {
 
 /** The tool: one bounded frame; input and result side by side or stacked by the frame's own width, options folded. */
 export function ToolFrame({ id, label, input, result, options, optionsLabel, children, state, error, className }: ToolFrameProps) {
-  const split = Boolean(input && result);
+  const split = Boolean(input && result && typeof result !== "string" && typeof result !== "number");
   return (
     <section id={id} aria-label={label} className={join("ss-tool", className)} data-operation="" data-state={state} data-error={state === "error" ? error : undefined}>
       <SiteEvents />
@@ -239,8 +239,14 @@ export function Section({ id, title, lead, aside, band, level = 2, className, ch
   const titleId = id && title ? `${id}-title` : undefined;
   const body = Children.toArray(children);
   const reading = !aside && body.length > 0 && body.every(readsInColumn);
+  // A single React child may contain a whole FAQ. Only split a short, known
+  // paragraph from its heading. Nested content keeps the full reading column.
+  const only = body.length === 1 ? body[0] : null;
+  const text = isValidElement<{ children?: ReactNode }>(only) && only.type === "p" ? only.props.children : only;
+  const brief = reading && level !== 1 && typeof title === "string" && title.trim().length > 0 && title.length <= 64 && !lead &&
+    typeof text === "string" && text.length <= 320 && !text.includes("\n");
   return (
-    <section id={id} aria-labelledby={titleId} className={join("ss-section ss-lines", band && "ss-band", className)} data-reading={reading ? "" : undefined}>
+    <section id={id} aria-labelledby={titleId} className={join("ss-section ss-lines", band && "ss-band", className)} data-reading={reading ? "" : undefined} data-brief={brief ? "" : undefined}>
       <div className="ss-container">
         {title || lead ? (
           <div className="ss-head">

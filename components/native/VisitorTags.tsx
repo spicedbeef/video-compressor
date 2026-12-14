@@ -26,15 +26,30 @@ export default function VisitorTags() {
       gtag?: (...args: unknown[]) => void;
       clarity?: Clarity;
     };
-    function load(src: string, domain?: string, token?: string) {
+    function load(src: string, token?: string) {
       const script = document.createElement('script');
       script.async = true;
       script.src = src;
-      if (domain) script.setAttribute('data-domain', domain);
       if (token) script.setAttribute('data-cf-beacon', JSON.stringify({ token }));
       document.head.appendChild(script);
     }
-    if (plausible?.src && plausible.domain) load(plausible.src, plausible.domain);
+    if (plausible?.src && plausible.domain) {
+      // A failed fetch must not leave Plausible disabled by the page-wide loaded guard.
+      const loadPlausible = (retry: boolean) => {
+        const script = document.createElement('script');
+        script.defer = true;
+        script.setAttribute('data-domain', plausible.domain);
+        script.src = plausible.src;
+        if (retry) script.onerror = () => {
+          script.remove();
+          window.setTimeout(() => {
+            if (mayReport()) loadPlausible(false);
+          }, 1500);
+        };
+        document.head.appendChild(script);
+      };
+      loadPlausible(true);
+    }
     if (ga4) {
       w.dataLayer ||= [];
       w.gtag = function () { w.dataLayer!.push(arguments); };
@@ -51,7 +66,7 @@ export default function VisitorTags() {
       w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       load(`https://www.googletagmanager.com/gtm.js?id=${gtm}`);
     }
-    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', undefined, cloudflare);
+    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', cloudflare);
   }, []);
   return null;
 }
