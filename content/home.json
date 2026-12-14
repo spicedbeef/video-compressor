@@ -78,6 +78,25 @@
       ]
     },
     {
+      "id": "screen-recording-budget",
+      "title": "Small print on screen: 30 seconds or two minutes?",
+      "body": "To compress video to 10 MB, compare a two-minute screen recording with a 30-second cut of the same recording. The limit gives you 10,000,000 bytes × 8 = 80 million bits. These are estimated total bitrates before audio and MP4 container overhead, not measured export results.",
+      "items": [
+        {
+          "title": "30 seconds: about 2.67 Mbps",
+          "body": "80 million bits ÷ 30 seconds leaves four times as many bits per second for the steps that show the error."
+        },
+        {
+          "title": "120 seconds: about 0.67 Mbps",
+          "body": "80 million bits ÷ 120 seconds covers the full recording. Keep the extra time if it shows what triggered the error."
+        },
+        {
+          "title": "Check the smallest text",
+          "body": "If the extra 90 seconds are just waiting, trim them in your recording app first. This can help preserve fine lettering as you reduce video file size. Set the browser compressor’s byte limit to 10000000, then pause the MP4 preview and try reading the error code."
+        }
+      ]
+    },
+    {
       "id": "verified-example",
       "title": "Work through a cutoff",
       "body": "This arithmetic example illustrates the decision, not a measured export. Suppose an attachment form sets its ceiling at 10,000,000 bytes and you’re comparing three hypothetical results.",
