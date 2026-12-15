@@ -135,6 +135,16 @@
       ]
     },
     {
+      "id": "recording-seeking",
+      "title": "The recording plays, but you can’t skip ahead",
+      "body": "Let the original play from the start without moving the playback slider. If it plays continuously to the expected end, try the original in Video Compressor above. You can compress video in browser tabs like this one without uploading the recording. Set the byte limit and start compression. Preview the exported MP4 and check that the ending is intact."
+    },
+    {
+      "id": "recording-cutoff",
+      "title": "If playback cuts off early",
+      "body": "Go back to the recorder and save or export the recording again. Play the new file from start to finish to verify that it’s complete before compressing it. Compression cannot restore missing footage."
+    },
+    {
       "id": "read-failure",
       "title": "If processing stops",
       "body": "Browser compression uses device memory. A long clip or a high-resolution recording can exceed the space available even if the output you asked for would be small.",

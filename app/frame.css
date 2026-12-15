@@ -25,6 +25,15 @@
    The rules sit in the components layer: the site's own utilities and unlayered CSS win on look. */
 @layer theme, base, components, utilities;
 
+@media (max-width: 480px) {
+  table.data-table {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
 @layer components {
   :root {
     --step--1: clamp(0.8333rem, 0.8086rem + 0.1016vw, 0.9rem);
@@ -207,7 +216,9 @@
      empty space (Key Finder, 2026-12-12: a 724px frame around 282px of tool read as a page still loading). */
   .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; }
   .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop) { min-block-size: min(42rem, 100svh - var(--ss-first-screen-top, 11rem)); }
-  .ss-hero-tool .ss-tool-body .ss-action { align-items: center; text-align: center; }
+  .ss-hero-tool .ss-tool-body .ss-action,
+  .ss-hero-tool .ss-tool-body + .ss-action { align-items: center; text-align: center; }
+  .ss-hero-tool .ss-tool-body + .ss-action { margin-block-start: var(--ss-related); }
   /* The main control is large: the tool's body takes the frame's room, an upload area grows into it (at least a third of
      a phone's screen, more on a wide tool), the parts' other content sits centred in theirs, and the one button is taller. */
   .ss-hero-tool .ss-tool > .ss-tool-body { flex-grow: 1; }
@@ -216,6 +227,18 @@
   .ss-hero-tool .ss-tool-part > .ss-drop { flex-grow: 1; }
   .ss-hero-tool .ss-drop { min-block-size: clamp(12rem, 32svh, 22rem); }
   .ss-hero-tool .ss-primary { min-block-size: 3.5rem; padding-inline: var(--space-l); font-size: var(--step-1); }
+  /* Size the entry controls themselves, even for a short label. Keep the input's other
+     buttons, the result and the folded settings at their own sizes. */
+  .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child .ss-drop > .ss-file {
+    min-inline-size: min(100%, 11rem);
+    min-block-size: 3.25rem;
+    font-size: var(--step-1);
+  }
+  .ss-hero-tool .ss-tool-body + .ss-action > .ss-primary,
+  .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child > .ss-action > .ss-primary {
+    min-inline-size: min(100%, 12rem);
+    overflow-wrap: anywhere;
+  }
 
   /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
   .ss-tool { container: ss-tool ss-form / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
@@ -223,12 +246,25 @@
   .ss-tool-body:has(> .ss-tool-part:first-child > .ss-drop) { grid-template-rows: 1fr; }
   .ss-tool-body[data-split] > .ss-tool-part:last-child:empty { display: none; }
   .ss-tool-body[data-split] > .ss-tool-part:last-child:has(> :only-child:is(p, [data-state="empty"])) { text-align: center; }
+  /* Two file inputs share the space of one. Stacked, leave the main action in view.
+     Side by side, keep later controls on their own full row. */
+  @container ss-form (width < 46rem) {
+    .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child :where(.ss-drop + .ss-drop, .ss-drop:has(+ .ss-drop)) {
+      min-block-size: clamp(8rem, 19svh, 14rem);
+    }
+  }
   @container ss-tool (min-width: 46rem) {
     /* Only a useful second surface earns half the desk. Leave a lone action,
        hint or empty output under the input, without hiding its status text. */
     .ss-tool-body[data-split]:not(:has(> .ss-tool-part:last-child:empty, > .ss-tool-part:last-child > :only-child:is(.ss-action, .ss-primary, p, [data-state="empty"]))) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part:has(> .ss-drop:first-child + .ss-drop) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 1fr;
+    }
+    .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part > .ss-drop + .ss-drop ~ * { grid-column: 1 / -1; }
     /* A wide first-screen tool: the upload area grows with the screen. */
     .ss-hero-tool .ss-drop { min-block-size: clamp(14rem, 40svh, 26rem); }
   }
@@ -297,15 +333,12 @@
   .ss-faq-answer { display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-faq-answer > * { margin-block: 0; }
   .ss-plans-wrap { display: flex; flex-direction: column; gap: var(--ss-group); }
-  .ss-plan-periods { display: inline-flex; align-self: center; gap: 0; margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
-  .ss-plan-periods > label { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
-  .ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); }
+  .ss-plan-periods { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; gap: var(--space-3xs); margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
+  .ss-plan-periods > label { display: inline-flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere; min-block-size: var(--ss-control); padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
   /* The switch is its two labels: the radio's own dot does not show (Tempo Finder lab, 2026-12-11). */
   .ss-plan-periods input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
   .ss-plan-periods > label:has(input:focus-visible) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
   .ss-plans { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: stretch; }
-  .ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
-  .ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
   .ss-plan { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-m-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); }
   .ss-plan[data-featured] { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); }
   .ss-plan > * { margin-block: 0; }
@@ -411,6 +444,13 @@
    link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
    read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
 .ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }
+/* A site's unlayered article/label resets must not reveal both billing periods or erase which one is selected. */
+.ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
+.ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
+.ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); font-weight: 700; }
+@media (forced-colors: active) {
+  .ss-plan-periods > label:has(input:checked) { text-decoration: underline; }
+}
 /* The same for the header's links: they take the bar's own colour, not the prose link colour a site gives every `a`
    (Bank Statement Converter's 404, 2026-12-12: its `a { color: var(--accent-ink) }` painted the brand dark green on the
    navy header, unreadable). Two element names: above a bare `a {}` rule, below any class rule of the site's. The menus
