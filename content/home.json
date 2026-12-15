@@ -2,7 +2,7 @@
   "title": "Video Compressor – Free Compression to a File Size Limit",
   "description": "Compress a video in your browser for free, with no upload or account. Set a file size limit, check the exact byte count and preview the MP4 before saving.",
   "h1": "Video Compressor",
-  "heroText": "Video Compressor helps you fit an existing video under an attachment limit. Compress one file at a time for free, without an account.",
+  "heroText": "Compress one video at a time in your browser to fit your attachment limit. It’s free, with no sign-up. Your video never uploads to this site. Save the MP4, then attach and send it yourself.",
   "ctas": [
     {
       "label": "Compress my video",
@@ -133,6 +133,16 @@
           "body": "Check that the final confirmation screen or closing statement is there. If the clip was filmed vertically, check its orientation at the point where it matters rather than relying on the thumbnail."
         }
       ]
+    },
+    {
+      "id": "recording-seeking",
+      "title": "The recording plays, but you can’t skip ahead",
+      "body": "Let the original play from the start without moving the playback slider. If it plays continuously to the expected end, try the original in Video Compressor above. You can compress video in browser tabs like this one without uploading the recording. Set the byte limit and start compression. Preview the exported MP4 and check that the ending is intact."
+    },
+    {
+      "id": "recording-cutoff",
+      "title": "If playback cuts off early",
+      "body": "Go back to the recorder and save or export the recording again. Play the new file from start to finish to verify that it’s complete before compressing it. Compression cannot restore missing footage."
     },
     {
       "id": "read-failure",
