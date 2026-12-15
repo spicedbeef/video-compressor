@@ -200,7 +200,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
-  if (process.env.NEXT_PUBLIC_BUILD_ENV === "production") {
+  if (process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
     try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
     try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
@@ -259,8 +259,14 @@ export function pageView(): void {
   if (first && host !== w.location.hostname && navigation?.type !== "reload") {
     props.entrance = true;
     if (host) props.referrer = host;
-    const utm = new URLSearchParams(w.location.search).get("utm_source");
-    if (utm && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(utm)) props.utm_source = utm.toLowerCase();
+    const query = new URLSearchParams(w.location.search);
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+      if (key !== "utm_source" && !props.utm_source) break;
+      const [tag, duplicate] = query.getAll(key);
+      if (!tag || duplicate != null || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(tag)) continue;
+      if (key === "utm_content" && !/^bl_[0-9a-f]{8}-[0-9a-f]{3}$/.test(tag)) continue;
+      props[key] = tag.toLowerCase();
+    }
   }
   // Record the entrance before the visitor can open checkout, even if
   // navigation happens during the usual own-helper detection delay.
