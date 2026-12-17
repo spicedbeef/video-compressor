@@ -44,15 +44,16 @@ export function allowMeasurement(allowed = true): void {
   const w = win();
   if (!w || measurementMode !== "session" || w.__shipsiteConsent === allowed) return;
   w.__shipsiteConsent = allowed;
+  delete w.__shipsitePricingVisible;
   pending.clear();
   last.clear();
   ownReports.length = 0;
   attempt = "";
   if (!allowed) {
-    try { sessionStorage.removeItem(SID_KEY); } catch { /* storage unavailable */ }
+    try { sessionStorage.removeItem(SID_KEY); sessionStorage.removeItem(exampleKey); } catch { /* storage unavailable */ }
   }
   w.__shipsitePageViews = 0;
-  if (mayReport()) pageView();
+  if (mayReport()) { pageView(); exampleReady(); }
   // Refresh on withdrawal too. Remove the old reference even when there is no link on screen.
   w.__shipsiteFunnel?.refresh?.();
 }
@@ -94,6 +95,8 @@ function mayLink(): boolean {
 // Allowing an anonymous count alone must never authorize a reference.
 const page = win();
 if (page) {
+  page.__shipsiteCopyExample = copyExample;
+  page.__shipsiteExampleReady = exampleReady;
   page.__shipsiteMeasurementAllowed = mayReport;
   page.__shipsiteFunnelLinkAllowed = mayLink;
 }
@@ -184,6 +187,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   name = canonical(name);
   if (name === "cta_click") for (const send of pending) send();
   const path = options.path || w.location.pathname || "/";
+  if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
   const body: Props = { ...props };
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
@@ -194,21 +198,22 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   } else if (/^(?:task_|cta_click$|paywall_shown$|price_view$|export$)/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
   // Mirror the platform exclusion contract. Never forward QA run ids.
   const marked = (v: unknown) => v === 1 || v === true || (typeof v === "string" && /^(1|true)$/i.test(v.trim()));
-  if (automated() || marked(body.probe) || marked(body.synthetic) || marked(body.test)
+  if (automated() || [body.self_test, body.own_or_test, body.ownOrTest, body.is_test, body.qa_probe].some(marked)
+    || marked(body.probe) || marked(body.synthetic) || marked(body.test)
     || body.livemode === false || body.livemode === 0 || /^(false|0)$/i.test(String(body.livemode).trim())
     || /^(test|sandbox)$/i.test(String(body.mode).trim()) || /^(probe|smoke|deploy_probe)_/i.test(name)
     || [body.test_run_id,body.testRunId].some(value => typeof value === "string" && value.trim())) body.probe = 1;
   else delete body.probe;
   delete body.test_run_id;
   delete body.testRunId;
-  const key = `${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
+  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now);
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
-  if (process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
+  if (!name.startsWith("sample_share_") && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
     try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
     try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
@@ -280,7 +285,58 @@ export function pageView(): void {
   // navigation happens during the usual own-helper detection delay.
   if (measurementMode === "session") track("page_view", props, { kit: true });
   else trackSeen("page_view", props);
-  if (/^\/(?:pricing|plans)\/?$/.test(w.location.pathname) && w.document.querySelector?.("[data-shipsite-checkout], [data-shipsite-cta]")) {
-    trackSeen("price_view", { where: "pricing", moment: "page" });
+  // A return parameter is only a browser observation. Never accept a paid
+  // status or a payment identifier here. Don't replay it on refresh.
+  if (first && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
+    const returns = new URLSearchParams(w.location.search).getAll("checkout");
+    if (returns.length === 1 && /^(cancelled|canceled|failed)$/.test(returns[0]!)) {
+      track(returns[0] === "failed" ? "checkout_failure_return" : "checkout_cancel_return", {}, { kit: true });
+    }
   }
+  delete w.__shipsitePricingVisible;
+  const path = w.location.pathname;
+  if (/^\/(?:pricing|plans)\/?$/.test(path) && mayReport()) {
+    w.__shipsitePricingVisible = () => {
+      if (w.location.pathname !== path || !mayReport()) return;
+      delete w.__shipsitePricingVisible;
+      trackSeen("price_view", { where: "pricing", moment: "page" });
+    };
+    w.__shipsiteFunnel?.refresh?.();
+  }
+}
+
+// Only the public, synthesized homepage example opts in. Never copy the
+// current URL, title, file, effect settings, result or visitor identifier.
+const exampleKey = "shipsite_synth_links";
+function measurableExample() {
+  const w = win();
+  return w?.location?.pathname === "/" && w.document?.querySelector?.('[data-public-synth="v1"]')
+    && mayLink() && !automated() && !w.__shipsiteOwner && !w.__shipsiteTest && visitId();
+}
+function ownExamples(): string[] {
+  const saved = JSON.parse(sessionStorage.getItem(exampleKey) || "[]");
+  return saved.filter((item: string) => Number(item.split(":")[1]) > Date.now() - IDLE_MS);
+}
+async function copyExample() {
+  let code = "";
+  const sid = measurableExample();
+  if (sid) {
+    try {
+      const own = ownExamples();
+      code = hex(12);
+      sessionStorage.setItem(exampleKey, JSON.stringify([...own.slice(-63), code + ":" + Date.now()]));
+    } catch { code = ""; }
+  }
+  await navigator.clipboard.writeText(location.origin + "/#public-synth" + (code ? "." + code : ""));
+  if (code && measurableExample() === sid) track("sample_share_created", { sample_code: code }, { kit: true, path: "/" });
+}
+function exampleReady() {
+  if (!measurableExample()) return;
+  track("sample_share_available", {}, { kit: true, path: "/" });
+  const code = /^#public-synth\.([0-9a-f]{24})$/.exec(location.hash)?.[1];
+  if (!code) return;
+  try {
+    if (ownExamples().some(item => item.startsWith(code + ":"))) return;
+  } catch { return; }
+  track("sample_share_opened", { sample_code: code }, { kit: true, path: "/" });
 }

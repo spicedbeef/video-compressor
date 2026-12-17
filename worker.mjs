@@ -111,19 +111,65 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
-export default {
-  async fetch(request, env) {
-    const incoming = new URL(request.url);
-    if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
-      const target = new URL(env.NEXT_PUBLIC_SITE_URL);
-      if (target.hostname !== incoming.hostname) {
-        return Response.redirect(target.origin + incoming.pathname + incoming.search, 301);
-      }
+function isPublicPage(url) {
+  return /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) &&
+    !/\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) &&
+    !Array.from(url.searchParams.keys()).some(key => /^(?:code|token|state|session_id)$/i.test(key));
+}
+
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+      site.username || site.password || site.search || site.hash || !site.hostname.includes(".") ||
+      /(?:^|\.)(?:workers\.dev|pages\.dev|shipsite-preview\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  // Preserve the production Worker alias without matching previews or other Workers.
+  const productionWorker = "shipsite-site-prj-ef66d05a-253-video-compresso.beef0818.workers.dev";
+  if ((url.hostname !== twin && url.hostname !== productionWorker) || !isPublicPage(url)) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
+async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (old?.status === 200 && old.headers.get("X-Shipsite-Style") === "1" && /^text\/css\b/i.test(old.headers.get("Content-Type"))) return old;
     }
+    if (ctx?.waitUntil && response.status === 200 && /^text\/css\b/i.test(response.headers.get("Content-Type")) &&
+        !response.headers.has("Set-Cookie") && !/private|no-store/i.test(response.headers.get("Cache-Control"))) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
+export default {
+  async fetch(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const path=new URL(request.url).pathname;
-    const response = path.startsWith("/api/") ? await api(request,env,path) : await env.ASSETS.fetch(request);
+    let response;
+    if (path.startsWith("/api/")) {
+      response = await api(request, env, path);
+    } else {
+      const canonical = publicHostRedirect(request, env);
+      response = canonical
+        ? Response.redirect(canonical, 301)
+        : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
+    }
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
