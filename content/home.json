@@ -22,12 +22,12 @@
       "body": "Use the file size limit from the place that will receive your video. An attachment cap applies to the finished file, not to the number of megabytes you want to remove.",
       "items": [
         {
-          "title": "Decimal megabytes",
-          "body": "Here, 10 MB means 10,000,000 bytes. When the destination gives its limit in bytes, use that figure rather than reconstructing it from a rounded display."
+          "title": "What to enter for 10 MB or 10 MiB",
+          "body": "To compress video to 10 MB, use 10,000,000 bytes. For 10 MiB, use 10 × 1,048,576 = 10,485,760 bytes."
         },
         {
-          "title": "Binary units",
-          "body": "A mebibyte, written MiB, is 1,048,576 bytes. Some file browsers use binary units even when they label the figure MB, so check the destination’s documentation if the units are unclear."
+          "title": "Check the exact byte count",
+          "body": "Using the 10 MiB figure for a decimal 10 MB limit sets your target 485,760 bytes too high. If the recipient specifies an exact byte count, enter that number in “Size limit (bytes)” above."
         },
         {
           "title": "One file or the whole submission",

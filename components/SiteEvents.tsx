@@ -46,22 +46,68 @@ function watch(): void {
   if (document.readyState === "complete") scan();
   else window.addEventListener("load", scan, { once: true });
   const runs = new WeakMap<Element, ToolRun>();
+  // File selection can enter working while the tool decodes its input.
+  // Wait for the outcome of this transition even on a slow device. A real
+  // auto-run ending in result/success still gets the normal pair of steps.
+  const selecting = new WeakMap<Element, number>();
+  const preparing = new WeakMap<Element, { at: number; path: string }>();
+  const example = "[data-audio-example], [data-product-demo='public-sample'], [data-shipsite-sample]";
+  const rootOf = (e: Event) => e.target instanceof Element ? e.target.closest(TOOL_FRAME) : null;
+  function selected(e: Event) {
+    const root = rootOf(e);
+    if (!root || (e.target instanceof Element && e.target.closest(example))) return;
+    selecting.set(root, mayReport() ? Date.now() : 0);
+    if (mayReport()) trackSeen("file_selected");
+  }
+  document.addEventListener("change", e => {
+    if (e.target instanceof HTMLInputElement && e.target.type === "file" && e.target.files?.length) selected(e);
+  }, true);
+  document.addEventListener("drop", e => { if (e.dataTransfer?.files.length) selected(e); }, true);
+  function action(e: Event) {
+    const root = rootOf(e);
+    if (root) selecting.delete(root);
+  }
+  document.addEventListener("click", action, true);
+  document.addEventListener("submit", action, true);
   // Observe transitions only. Initial, restored and newly mounted results have no working transition.
   // MutationObserver delivers a batch after the DOM has settled. The next oldValue on the same root
   // is the current change's new value, even when working and success were committed in the same tick.
   new MutationObserver((changes) => {
     const next = new Map<Element, string | null>();
-    const transitions: Array<{ root: Element; before: ReturnType<typeof toolState>; after: ReturnType<typeof toolState> }> = [];
+    const transitions: Array<{ root: Element; before: ReturnType<typeof toolState>; ready: boolean; after: ReturnType<typeof toolState> }> = [];
     for (const change of changes.reverse()) {
       const root = change.target as Element;
       if (!root.matches(TOOL_FRAME)) continue;
       const after = next.has(root) ? next.get(root) : root.getAttribute("data-state");
       next.set(root, change.oldValue);
-      transitions.push({ root, before: toolState(change.oldValue), after: toolState(after) });
+      transitions.push({ root, ready: after?.trim().toLowerCase() === "ready", before: toolState(change.oldValue), after: toolState(after) });
     }
-    for (const { root, before, after } of transitions.reverse()) {
+    for (const { root, before, after, ready } of transitions.reverse()) {
+      if (root.closest(example) || root.hasAttribute("data-shipsite-manual-tasks")) continue;
       const run = runs.get(root) ?? { started: 0, open: false };
       runs.set(root, run);
+      const at = selecting.get(root);
+      if (at !== undefined && after === "working" && !run.open) {
+        selecting.delete(root);
+        preparing.set(root, { at, path: location.pathname });
+        continue;
+      }
+      const input = preparing.get(root);
+      if (input) {
+        if (after === "working") continue;
+        preparing.delete(root);
+        if (!input.at || input.path !== location.pathname || !mayReport()) continue;
+        if (ready || after === "idle") {
+          if (ready && mayReport()) trackSeen("file_ready");
+          continue;
+        }
+        const start = toolStep(run, "idle", "working");
+        // A long auto-run may have sent an explicit start at selection,
+        // outside trackSeen's short duplicate window by the time it ends.
+        const reported = w.__shipsiteEvents?.some((row: {name:string; path:string; at:string; kit?:boolean}) =>
+          !row.kit && row.name === "task_start" && row.path === input.path && Date.parse(row.at) >= input.at);
+        if (start && !reported) trackSeen(start.name, start.props);
+      }
       const step = toolStep(run, before, after, root.getAttribute("data-error") || root.getAttribute("data-task-reason"));
       if (step) trackSeen(step.name, step.props);
     }
@@ -70,6 +116,7 @@ function watch(): void {
     const target = event.target as Element | null;
     const control = target?.closest?.("[data-shipsite-export], [data-tool-download], a[download]");
     if (!control) return;
+    if (control.closest(example)) return;
     const format = control.getAttribute("data-shipsite-export") || control.getAttribute("data-tool-download") || "";
     trackSeen("export", /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
   }, true);
