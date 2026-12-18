@@ -1,1 +1,18 @@
-{}
+{
+  "/images/fold.png": {
+    "width": 288,
+    "height": 108,
+    "variants": [
+      {
+        "src": "/images/derived/fold.w288.avif",
+        "width": 288,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/fold.w288.webp",
+        "width": 288,
+        "format": "webp"
+      }
+    ]
+  }
+}
