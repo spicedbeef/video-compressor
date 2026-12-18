@@ -27,7 +27,7 @@
         },
         {
           "title": "Check the exact byte count",
-          "body": "Using the 10 MiB figure for a decimal 10 MB limit sets your target 485,760 bytes too high. If the recipient specifies an exact byte count, enter that number in “Size limit (bytes)” above."
+          "body": "Using the binary figure for the decimal limit sets your target 485,760 bytes too high. If the recipient specifies an exact byte count, enter that number in “Size limit (bytes)” above."
         },
         {
           "title": "One file or the whole submission",
@@ -80,7 +80,7 @@
     {
       "id": "screen-recording-budget",
       "title": "Small print on screen: 30 seconds or two minutes?",
-      "body": "To compress video to 10 MB, compare a two-minute screen recording with a 30-second cut of the same recording. The limit gives you 10,000,000 bytes × 8 = 80 million bits. These are estimated total bitrates before audio and MP4 container overhead, not measured export results.",
+      "body": "For the same decimal limit, compare a two-minute screen recording with a 30-second cut of the same recording. The limit gives you 10,000,000 bytes × 8 = 80 million bits. These are estimated total bitrates before audio and MP4 container overhead, not measured export results.",
       "items": [
         {
           "title": "30 seconds: about 2.67 Mbps",
