@@ -30,7 +30,7 @@ export default function Home({ content: p }: NativeRouteProps) {
             <GuideSection key={s.id} className="ss-feature" aside={<img className="guide-photo" src={`/images/${media[s.id][0]}.webp`} alt={media[s.id][1]} loading="lazy" />}>
               <Section s={s} />
             </GuideSection>
-          ) : s.id === 'screen-recording-budget' ? <Section key={s.id} s={s} /> : (
+          ) : ['original-fit', 'compare-bytes', 'set-limit', 'screen-recording-budget'].includes(s.id) ? <Section key={s.id} s={s} /> : (
             <details key={s.id}>
               <summary>{s.title}</summary>
               <Section s={s} />
