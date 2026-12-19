@@ -25,18 +25,22 @@ export default function Home({ content: p }: NativeRouteProps) {
           <h2>Compression guide</h2>
           <small>Updated <time dateTime="2026-12-14">December 14, 2026</time></small>
         </div>
-        {p.sections.filter(s => s !== closing).map(s =>
-          media[s.id] ? (
-            <GuideSection key={s.id} className="ss-feature" aside={<img className="guide-photo" src={`/images/${media[s.id][0]}.webp`} alt={media[s.id][1]} loading="lazy" />}>
-              <Section s={s} />
+        {p.sections.filter(s => s !== closing).map(s => {
+          const photo = media[s.id];
+          const section = <Section key={s.id} s={s} />;
+          const content = photo ? (
+            <GuideSection key={s.id} className="ss-feature" aside={<img className="guide-photo" src={`/images/${photo[0]}.webp`} alt={photo[1]} loading="lazy" />}>
+              {section}
             </GuideSection>
-          ) : ['original-fit', 'compare-bytes', 'set-limit', 'screen-recording-budget'].includes(s.id) ? <Section key={s.id} s={s} /> : (
+          ) : section;
+          if (['original-fit', 'compare-bytes', 'set-limit', 'format-compatibility', 'preview-review', 'repeat-work'].includes(s.id)) return content;
+          return (
             <details key={s.id}>
               <summary>{s.title}</summary>
-              <Section s={s} />
+              {content}
             </details>
-          )
-        )}
+          );
+        })}
       </div>
     </Frame>
   );
