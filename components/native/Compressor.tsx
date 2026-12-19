@@ -5,28 +5,21 @@ import {useEffect,useRef,useState} from 'react';
 // Used only when the device cannot complete a native conversion. The worker
 // fetches codec bytes, never the recording (the File is structured-cloned).
 const fallbackWorker = `
-const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.';
-async function asset(ext, digest) {
-  const response = await fetch(base + ext, {credentials:'omit', referrerPolicy:'no-referrer'});
+async function asset(url) {
+  const response = await fetch(url, {credentials:'omit', referrerPolicy:'no-referrer'});
   if (!response.ok) throw Error('codec download');
-  const bytes = await response.arrayBuffer();
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
-  if (Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('') !== digest) throw Error('codec checksum');
-  return bytes;
+  return response.arrayBuffer();
 }
 let decoder;
-self.onmessage = async ({data:{file,budget,cap,videoCount,audioCount,large,offset,hasAudio}}) => {
+self.onmessage = async ({data:{base,file,budget,cap,videoCount,audioCount,large,offset,hasAudio}}) => {
   try {
     let core=decoder;
     if(!core){
-    const [script,wasmBinary] = await Promise.all([
-      asset('js','b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21'),
-      asset('wasm','9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7')
-    ]);
-    const code = URL.createObjectURL(new Blob([script],{type:'application/javascript'}));
-    try { importScripts(code); } finally { URL.revokeObjectURL(code); }
-    core = await createFFmpegCore({wasmBinary});
-    core.FS.writeFile('source',new Uint8Array(await file.arrayBuffer()));
+      importScripts(base+'js');
+      const parts=await Promise.all([asset(base+'wasm.0'),asset(base+'wasm.1')]);
+      const wasmBinary=await new Blob(parts).arrayBuffer();
+      core = await createFFmpegCore({wasmBinary});
+      core.FS.writeFile('source',new Uint8Array(await file.arrayBuffer()));
     }
     if(typeof offset==='number') {
       decoder=core;
@@ -43,7 +36,7 @@ self.onmessage = async ({data:{file,budget,cap,videoCount,audioCount,large,offse
     const filter=(large?'fps=15,':'')+"scale=w='min(768,iw)':h='min(576,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=fast_bilinear";
     const audioRate = audioCount ? Math.max(1000,Math.min(128000,Math.floor(budget*.16/audioCount))) : 0;
     let videoRate = Math.floor((budget-audioRate*audioCount)/videoCount);
-    for(let pass=0;pass<2;pass++) {
+    for(let pass=0;pass<3;pass++) {
       if(videoRate<1000) break;
       let high=0,last=-500;
       core.setProgress(({progress})=>{
@@ -65,11 +58,14 @@ self.onmessage = async ({data:{file,budget,cap,videoCount,audioCount,large,offse
         self.postMessage({output:output.buffer},[output.buffer]); return;
       }
       core.FS.unlink('out.mp4'); core.reset();
-      videoRate=Math.floor(videoRate*cap/size*.85);
+      if(!size || videoRate<=1000) break;
+      videoRate=Math.max(1000,Math.floor(videoRate*(cap-1)/size*.85));
     }
     self.postMessage({error:'Could not meet the size limit'});
   } catch { self.postMessage({error:'Could not read or compress this video. Try again or choose another file.'}); }
 };`;
+
+function codecBase(){return new URL('/codec/0.12.10/core.',location.origin).href}
 
 // Reset the idle deadline only on forward progress, not repeated callbacks.
 async function watched<T>(ms:number, signal:AbortSignal, run:(pulse:()=>void)=>Promise<T>):Promise<T>{
@@ -102,7 +98,7 @@ async function encodeLocally(file:File, budget:number, cap:number, videoCount:nu
         else if(data.stage) {pulse();stage(data.stage);progress(0)}
         else if(Number.isFinite(data.pct)) {pulse();progress(data.pct)}
       };
-      w.postMessage({file,budget,cap,videoCount,audioCount,large});
+      w.postMessage({base:codecBase(),file,budget,cap,videoCount,audioCount,large});
     }));
   } finally {worker?.terminate();URL.revokeObjectURL(url)}
 }
@@ -111,12 +107,13 @@ type Chunk = {frames:string[], audio:Int16Array|null};
 type Preview = {read:(time:number)=>Promise<Chunk>,close:()=>void,first:Chunk,duration:number};
 function discard(chunk:Chunk){chunk.frames.forEach(url=>URL.revokeObjectURL(url))}
 async function softwarePreview(file:Blob,duration:number,hasAudio:boolean,signal:AbortSignal):Promise<Preview>{
+  signal.throwIfAborted();
   const script=URL.createObjectURL(new Blob([fallbackWorker],{type:'application/javascript'}));
   let worker:Worker;
-  try {worker=new Worker(script)} finally {URL.revokeObjectURL(script)}
+  try {worker=new Worker(script)} catch(error){URL.revokeObjectURL(script);throw error}
   let initial=true;
   const controller=new AbortController();
-  const close=()=>{controller.abort();worker.terminate();signal.removeEventListener('abort',close)};
+  const close=()=>{controller.abort();worker.terminate();URL.revokeObjectURL(script);signal.removeEventListener('abort',close)};
   signal.addEventListener('abort',close,{once:true});
   const read=(offset:number)=>watched(45000,controller.signal,()=>new Promise<Chunk>((resolve,reject)=>{
     worker.onerror=worker.onmessageerror=()=>reject(Error('Could not verify playback.'));
@@ -124,7 +121,7 @@ async function softwarePreview(file:Blob,duration:number,hasAudio:boolean,signal
       if(data.error)reject(Error('Could not verify playback.'));
       else if(data.frames)resolve({frames:data.frames.map((x:ArrayBuffer)=>URL.createObjectURL(new Blob([x],{type:'image/jpeg'}))),audio:data.audio?new Int16Array(data.audio):null});
     };
-    worker.postMessage({file:initial?file:undefined,offset,hasAudio});initial=false;
+    worker.postMessage({base:codecBase(),file:initial?file:undefined,offset,hasAudio});initial=false;
   })).catch(error=>{close();throw error});
   try {const first=await read(0);return {read,first,duration,close}}catch(error){close();throw error}
 }
@@ -151,12 +148,13 @@ function LocalPreview({preview}:{preview:Preview}){
   }
   return <div><img src={frame} alt="Compressed video preview" style={{maxWidth:'100%',height:160,objectFit:'contain'}}/><button type="button" disabled={waiting} onClick={()=>playing?stop():void show(session.current.time,true)}>{waiting?'Loading preview...':playing?'Pause preview':'Play preview'}</button><label>Preview position<input type="range" min={0} max={Math.max(0,preview.duration-.1)} step="0.1" value={time} disabled={waiting} onChange={e=>void show(Number(e.target.value),false)}/></label>{error}</div>
 }
-export default function Compressor(){const [file,F]=useState<File>(),[limit,L]=useState('10000000'),[phase,P]=useState('idle'),[pct,G]=useState(0),[msg,M]=useState(''),[url,U]=useState(''),[preview,V]=useState<Preview>();useEffect(()=>()=>{if(preview){preview.close();discard(preview.first)}},[preview]);useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]); const busy=phase==='working';function reset(){V(undefined);U('');P('idle');M('')}
+export default function Compressor(){const [file,F]=useState<File>(),[limit,L]=useState('10000000'),[phase,P]=useState('idle'),[pct,G]=useState(0),[msg,M]=useState(''),[url,U]=useState(''),[preview,V]=useState<Preview>();useEffect(()=>()=>{if(preview){preview.close();discard(preview.first)}},[preview]);useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]); const busy=phase==='working';function reset(){job.current?.abort();job.current=null;V(undefined);U('');P('idle');M('')}
 const job=useRef<AbortController|null>(null);
 useEffect(()=>()=>job.current?.abort(),[]);
 async function run(){reset();if(!file){P('error');M('Choose a video first.');return}measure('task_start');P('working');G(0);
-job.current?.abort();
 const {signal}=job.current=new AbortController();
+const stage=(message:string)=>{if(!signal.aborted)M(message)};
+const progress=(n:number)=>{if(!signal.aborted)G(n)};
 try{
   const cap=Number(limit);
   if(!Number.isSafeInteger(cap)||cap<2)throw Error('Could not meet the size limit');
@@ -164,7 +162,7 @@ try{
   const b=await import('mediabunny');
   const input=new b.Input({source:new b.BlobSource(file),formats:b.ALL_FORMATS});
   let duration:number, audioCount:number, videoCount:number, large=false;
-  let blob:Blob|undefined;
+  let blob:Blob|undefined, retryBudget:number|undefined;
   try {
     const videos=await input.getVideoTracks(), audios=await input.getAudioTracks();
     videoCount=videos.length;audioCount=audios.length;
@@ -172,7 +170,7 @@ try{
     if(!videoCount||!Number.isFinite(duration)||duration<=0)throw Error();
     if(file.size<cap && await input.getFormat()===b.MP4)blob=file;
     else {
-      M('Encoding MP4 on this device');
+      signal.throwIfAborted();stage('Encoding MP4 on this device');
       const width=await videos[0].getDisplayWidth(), height=await videos[0].getDisplayHeight();
       large=width*height>960*720;
       const scale=Math.min(1,960/width,720/height);
@@ -197,22 +195,60 @@ try{
           conversion=conv;
           if(!conv.isValid||conv.discardedTracks.length)throw Error();
           let high=0;
-          conv.onProgress=p=>{if(active&&p>high){high=p;pulse();G(Math.round(p*95))}};
+          conv.onProgress=p=>{if(active&&p>high){high=p;pulse();progress(Math.round(p*95))}};
           await conv.execute();
-          if(!target.buffer?.byteLength||target.buffer.byteLength>=cap)throw Error();
+          if(!target.buffer?.byteLength)throw Error();
+          if(target.buffer.byteLength>=cap){
+            retryBudget=Math.max(1000,Math.floor(budget*(cap-1)/target.buffer.byteLength*.9));
+            throw Error();
+          }
           return new Blob([target.buffer],{type:'video/mp4'});
         });
       } catch {
         active=false;
-        if(conversion)await conversion.cancel().catch(()=>{});
+        if(conversion)void conversion.cancel().catch(()=>{});
       }
     }
   } finally {input.dispose()}
   signal.throwIfAborted();
   if(!blob){
     G(0);
-    blob=await encodeLocally(file,Math.floor((cap-1)*7.4/duration),cap,videoCount,audioCount,large,signal,G,M);
+    blob=await encodeLocally(file,retryBudget??Math.floor((cap-1)*7.4/duration),cap,videoCount,audioCount,large,signal,progress,stage);
   }
+  signal.throwIfAborted();
   if(!blob.size||blob.size>=cap)throw Error('Could not meet the size limit');
-  G(96);
-  M('Checking playback and bytes');const candidate=URL.createObjectURL(blob);try{await new Promise<void>((resolve,reject)=>{let v=document.createElement('video');const end=(ok:boolean)=>{clearTimeout(timer);v.onloadeddata=v.onerror=null;v.removeAttribute('src');v.load();ok?resolve():reject(Error())};let timer=setTimeout(()=>end(false),8000);v.onloadeddata=()=>end(v.videoWidth>0);v.onerror=()=>end(false);v.preload='auto';v.src=candidate})}catch{M('Checking the saved MP4 with the local decoder');try{signal.throwIfAborted();V(await softwarePreview(blob,duration,audioCount>0,signal))}catch(e){URL.revokeObjectURL(candidate);throw e}}if(signal.aborted){URL.revokeObjectURL(candidate);return}U(candidate);M(`Fits · ${blob.size.toLocaleString('en-US')} bytes · ${(file.size-blob.size).toLocaleString('en-US')} bytes saved`);P('success');measure('task_complete')}catch(e){M(e instanceof Error&&/^(Could not|This browser)/.test(e.message)?e.message:'Could not read or compress this video. Choose a playable video or try another browser.');P('error')}}return <section id="compressor" className="workbench ss-tool" data-capability="compress-video" data-operation="tool-spec" data-state={phase} data-tool-id="compress-video"><div className="ss-tool-body" data-split={url||undefined}><div className="ss-tool-part"><label className="picker">{!file && <img src="/images/fold.png" width="96" height="36" alt=""/>}<span className="file-action">{file?'Change video':'Choose video'}</span><span className="filename">{file?file.name:'Select a video from your device'}</span><input id="video" data-tool-input="video" type="file" accept="video/*" disabled={busy} onChange={e=>{reset();F(e.target.files?.[0]);if(e.target.files?.[0])measure('task_ready')}}/></label><div className="settings ss-repel"><label>Size limit (bytes)<input id="limit" data-tool-input="limit" type="number" min="1" value={limit} disabled={busy} onChange={e=>{reset();L(e.target.value)}}/><small>{Number(limit)>0 && Number.isFinite(Number(limit))?`${Number(limit)/1000000} MB`:"Enter a byte limit"}</small></label><button className="primary" style={{cursor:busy?'progress':'pointer'}} data-jtbd-action data-tool-primary disabled={busy||!file} onClick={run}>Compress video</button></div></div><div data-tool-output data-state={phase} aria-live="polite">{msg}{busy&&<progress aria-label="Compression progress" max={100} value={pct}/ >}{url&&<>{preview?<LocalPreview preview={preview}/>:<video src={url} controls style={{maxWidth:'100%',height:160}}/>}<a onClick={()=>measure('export')} download="compressed.mp4" href={url}>Download MP4</a><details><summary>Size-check details</summary>Largest passing size: {(Number(limit)-1).toLocaleString('en-US')} bytes</details></>}</div></div></section>}
+  progress(96);
+  stage('Checking playback and bytes');
+  if(blob!==file){
+    const saved=new b.Input({source:new b.BlobSource(blob),formats:[b.MP4]});
+    try {
+      if((await saved.getVideoTracks()).length!==videoCount ||
+         (await saved.getAudioTracks()).length!==audioCount)throw Error();
+    } finally {saved.dispose()}
+  }
+  signal.throwIfAborted();
+  const candidate=URL.createObjectURL(blob);
+  try {
+    const playable=await new Promise<boolean>(resolve=>{
+      const v=document.createElement('video');
+      const cancel=()=>end(false);
+      function end(ok:boolean){
+        clearTimeout(timer);
+        signal.removeEventListener('abort',cancel);
+        v.onloadeddata=v.onerror=null;
+        v.removeAttribute('src');v.load();resolve(ok);
+      }
+      const timer=setTimeout(cancel,8000);
+      signal.addEventListener('abort',cancel,{once:true});
+      v.onloadeddata=()=>end(v.videoWidth>0);
+      v.onerror=cancel;v.preload='auto';v.src=candidate;
+    });
+    signal.throwIfAborted();
+    if(!playable){
+      stage('Checking the saved MP4 with the local decoder');
+      const verified=await softwarePreview(blob,duration,audioCount>0,signal);
+      if(signal.aborted){verified.close();discard(verified.first);signal.throwIfAborted()}
+      V(verified);
+    }
+  } catch(error){URL.revokeObjectURL(candidate);throw error}
+  U(candidate);M(`Fits · ${blob.size.toLocaleString('en-US')} bytes · ${(file.size-blob.size).toLocaleString('en-US')} bytes saved`);P('success');measure('task_complete')}catch(e){if(signal.aborted)return;M(e instanceof Error&&/^(Could not|This browser)/.test(e.message)?e.message:'Could not read or compress this video. Choose a playable video or try another browser.');P('error')}}return <section id="compressor" className="workbench ss-tool" data-capability="compress-video" data-operation="tool-spec" data-state={phase} data-tool-id="compress-video"><div className="ss-tool-body" data-split={url||undefined}><div className="ss-tool-part"><label className="picker">{!file && <img src="/images/fold.png" width="96" height="36" alt=""/>}<span className="file-action">{file?'Change video':'Choose video'}</span><span className="filename">{file?file.name:'Select a video from your device'}</span><input id="video" data-tool-input="video" type="file" accept="video/*" disabled={busy} onChange={e=>{reset();F(e.target.files?.[0]);if(e.target.files?.[0])measure('task_ready')}}/></label><div className="settings ss-repel"><label>Size limit (bytes)<input id="limit" data-tool-input="limit" type="number" min="1" value={limit} disabled={busy} onChange={e=>{reset();L(e.target.value)}}/><small>{Number(limit)>0 && Number.isFinite(Number(limit))?`${Number(limit)/1000000} MB`:"Enter a byte limit"}</small></label><button className="primary" style={{cursor:busy?'progress':'pointer'}} data-jtbd-action data-tool-primary disabled={busy||!file} onClick={run}>Compress video</button></div></div><div data-tool-output data-state={phase} aria-live="polite">{msg}{busy&&<progress aria-label="Compression progress" max={100} value={pct}/ >}{url&&<>{preview?<LocalPreview preview={preview}/>:<video src={url} controls style={{maxWidth:'100%',height:160}}/>}<a onClick={()=>measure('export')} download="compressed.mp4" href={url}>Download MP4</a><details><summary>Size-check details</summary>Largest passing size: {(Number(limit)-1).toLocaleString('en-US')} bytes</details></>}</div></div></section>}
