@@ -2,7 +2,7 @@
   "title": "Video Compressor – Free Compression to a File Size Limit",
   "description": "Compress a video in your browser for free, with no upload or account. Set a file size limit, check the exact byte count and preview the MP4 before saving.",
   "h1": "Video Compressor",
-  "heroText": "Compress one video at a time in your browser to fit your attachment limit. It’s free, with no sign-up. Your video never uploads to this site. Save the MP4, then attach and send it yourself.",
+  "heroText": "Smaller MP4, no upload.",
   "ctas": [
     {
       "label": "Compress my video",
@@ -16,6 +16,21 @@
     }
   ],
   "sections": [
+    {
+      "id": "original-fit",
+      "title": "Does the original already fit?",
+      "body": "Before you reduce video file size, open the original’s file properties or info panel and check its size in bytes. If it fits and the receiver accepts the format, send the original. You’ll save time and avoid quality loss from re-encoding."
+    },
+    {
+      "id": "compare-bytes",
+      "title": "Compare the file size in bytes",
+      "body": "If you need to compress video to 10 MB, don’t rely on a rounded size label. If the receiver requires a file strictly under 10,000,000 bytes, a 9,999,999-byte video fits, but a 10,000,001-byte video is over the limit. Exactly 10,000,000 bytes fails that rule but fits an inclusive limit of “10,000,000 bytes or less.”"
+    },
+    {
+      "id": "set-limit",
+      "title": "If it’s over, set the limit above",
+      "body": "Click “Choose video” above to select a local file. Enter the receiver’s byte limit in “Size limit (bytes)” and click “Compress video”. The tool checks that the MP4 is strictly below the limit. Preview it, then click “Download MP4”."
+    },
     {
       "id": "size-limit",
       "title": "Read the size limit",
