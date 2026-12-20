@@ -46,7 +46,7 @@
         },
         {
           "title": "One file or the whole submission",
-          "body": "A per-file ceiling and a total submission cap are different. If the form limits the whole submission, account for the other attachments before choosing a target size for the video."
+          "body": "A per-file limit applies to each attachment separately. For a shared 10 MB limit, subtract the other attachments first. In our test, a JPEG left 10,000,000 − 7,186,884 = 2,813,116 bytes for a 4,372,373-byte video. We entered 2813116 in “Size limit (bytes)” in Video Compressor. The downloaded MP4 and JPEG totaled 2,469,466 + 7,186,884 = 9,656,350 bytes, strictly under 10,000,000. Recheck your saved video’s byte count and add the other files before submitting."
         }
       ]
     },
