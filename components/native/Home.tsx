@@ -37,15 +37,24 @@ export default function Home({ content: p }: NativeRouteProps) {
           }
           if (photo && ['format-compatibility', 'preview-review'].includes(s.id)) {
             const entries = (s.steps ?? s.items ?? []).map(i => ({ title: i.title, text: <Inline text={i.body} /> }));
+            const review = s.id === 'preview-review';
+            const intro = (
+              <div className="ss-flow">
+                <h2>{s.title}</h2>
+                <p><Inline text={s.body}/></p>
+              </div>
+            );
+            const image = <img className="guide-photo" src={`/images/${photo[0]}.webp`} alt={photo[1]} loading="lazy" />;
             return (
               <section key={s.id} id={s.id} className="ss-feature ss-stack">
-                <div className="ss-switcher">
-                  <div className="ss-flow">
-                    <h2>{s.title}</h2>
-                    <p><Inline text={s.body}/></p>
+                {review ? (
+                  <div className="ss-sidebar" data-direction="rtl">
+                    <div>{image}</div>
+                    {intro}
                   </div>
-                  <img className="guide-photo" src={`/images/${photo[0]}.webp`} alt={photo[1]} loading="lazy" />
-                </div>
+                ) : (
+                  <div className="ss-switcher">{intro}{image}</div>
+                )}
                 <Points ordered={!!s.steps} items={entries} />
               </section>
             );
