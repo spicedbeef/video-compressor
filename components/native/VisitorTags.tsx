@@ -26,11 +26,18 @@ export default function VisitorTags() {
       gtag?: (...args: unknown[]) => void;
       clarity?: Clarity;
     };
-    function load(src: string, token?: string) {
+    function load(src: string, token?: string, retry = false) {
       const script = document.createElement('script');
       script.async = true;
       script.src = src;
       if (token) script.setAttribute('data-cf-beacon', JSON.stringify({ token }));
+      // The mount guard prevents a second effect, even if the initial request fails.
+      if (retry) script.onerror = () => {
+        script.remove();
+        window.setTimeout(() => {
+          if (mayReport()) load(src, token);
+        }, 1500);
+      };
       document.head.appendChild(script);
     }
     if (plausible?.src && plausible.domain) {
@@ -59,7 +66,7 @@ export default function VisitorTags() {
     }
     if (clarity) {
       w.clarity ||= function () { (w.clarity!.q ||= []).push(arguments); };
-      load(`https://www.clarity.ms/tag/${clarity}`);
+      load(`https://www.clarity.ms/tag/${clarity}`, undefined, true);
     }
     if (gtm) {
       w.dataLayer ||= [];
