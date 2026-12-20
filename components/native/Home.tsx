@@ -1,5 +1,5 @@
-import { Section as GuideSection } from '../Layout';
-import { Frame, Section } from './Parts';
+import { Points } from '../Layout';
+import { Frame, Inline, Section } from './Parts';
 import type { NativeRouteProps } from './registry';
 import Compressor from './Compressor';
 
@@ -27,15 +27,55 @@ export default function Home({ content: p }: NativeRouteProps) {
         </div>
         {p.sections.filter(s => s !== closing).map(s => {
           const photo = media[s.id];
+          if (['original-fit', 'compare-bytes', 'set-limit'].includes(s.id)) {
+            return (
+              <section key={s.id} id={s.id} className="ss-feature ss-switcher">
+                <h2>{s.title}</h2>
+                <p><Inline text={s.body}/></p>
+              </section>
+            );
+          }
+          if (photo && ['format-compatibility', 'preview-review'].includes(s.id)) {
+            const entries = (s.steps ?? s.items ?? []).map(i => ({ title: i.title, text: <Inline text={i.body} /> }));
+            return (
+              <section key={s.id} id={s.id} className="ss-feature ss-stack">
+                <div className="ss-switcher">
+                  <div className="ss-flow">
+                    <h2>{s.title}</h2>
+                    <p><Inline text={s.body}/></p>
+                  </div>
+                  <img className="guide-photo" src={`/images/${photo[0]}.webp`} alt={photo[1]} loading="lazy" />
+                </div>
+                <Points ordered={!!s.steps} items={entries} />
+              </section>
+            );
+          }
           const section = <Section key={s.id} s={s} />;
           const content = photo ? (
-            <GuideSection key={s.id} className="ss-feature" aside={<img className="guide-photo" src={`/images/${photo[0]}.webp`} alt={photo[1]} loading="lazy" />}>
+            <div key={s.id} className="ss-feature ss-switcher">
               {section}
-            </GuideSection>
-          ) : section;
-          if (['original-fit', 'compare-bytes', 'set-limit', 'format-compatibility', 'preview-review', 'repeat-work'].includes(s.id)) return content;
+              <img className="guide-photo" src={`/images/${photo[0]}.webp`} alt={photo[1]} loading="lazy" />
+            </div>
+          ) : (
+            <section id={s.id}>
+              <div className="ss-switcher">
+                <h2>{s.title}</h2>
+                <p><Inline text={s.body}/></p>
+              </div>
+              {s.items?.map(item => (
+                <article className="ss-switcher" key={item.title}>
+                  <h3>{item.title}</h3>
+                  <p><Inline text={item.body}/></p>
+                </article>
+              ))}
+              {s.steps && <ol>{s.steps.map(step => (
+                <li key={step.title}><strong>{step.title}</strong> <Inline text={step.body}/></li>
+              ))}</ol>}
+            </section>
+          );
+          if (s.id === 'repeat-work') return content;
           return (
-            <details key={s.id}>
+            <details className="ss-feature" key={s.id}>
               <summary>{s.title}</summary>
               {content}
             </details>
