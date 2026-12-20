@@ -26,36 +26,20 @@ export default function VisitorTags() {
       gtag?: (...args: unknown[]) => void;
       clarity?: Clarity;
     };
-    function load(src: string, token?: string, retry = false) {
+    function load(src: string, attributes: Record<string, string> = {}, retry = true) {
+      if (Array.from(document.scripts).some(script => script.src === src)) return;
       const script = document.createElement('script');
       script.async = true;
       script.src = src;
-      if (token) script.setAttribute('data-cf-beacon', JSON.stringify({ token }));
-      // The mount guard prevents a second effect, even if the initial request fails.
+      for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);
+      // Retry a failed fetch once without queuing another bootstrap or page view.
       if (retry) script.onerror = () => {
         script.remove();
         window.setTimeout(() => {
-          if (mayReport()) load(src, token);
+          if (mayReport()) load(src, attributes, false);
         }, 1500);
       };
       document.head.appendChild(script);
-    }
-    if (plausible?.src && plausible.domain) {
-      // A failed fetch must not leave Plausible disabled by the page-wide loaded guard.
-      const loadPlausible = (retry: boolean) => {
-        const script = document.createElement('script');
-        script.defer = true;
-        script.setAttribute('data-domain', plausible.domain);
-        script.src = plausible.src;
-        if (retry) script.onerror = () => {
-          script.remove();
-          window.setTimeout(() => {
-            if (mayReport()) loadPlausible(false);
-          }, 1500);
-        };
-        document.head.appendChild(script);
-      };
-      loadPlausible(true);
     }
     if (ga4) {
       w.dataLayer ||= [];
@@ -66,14 +50,25 @@ export default function VisitorTags() {
     }
     if (clarity) {
       w.clarity ||= function () { (w.clarity!.q ||= []).push(arguments); };
-      load(`https://www.clarity.ms/tag/${clarity}`, undefined, true);
+      load(`https://www.clarity.ms/tag/${clarity}`);
     }
     if (gtm) {
       w.dataLayer ||= [];
       w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       load(`https://www.googletagmanager.com/gtm.js?id=${gtm}`);
     }
-    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', cloudflare);
+    if (cloudflare) load('https://static.cloudflareinsights.com/beacon.min.js', {
+      'data-cf-beacon': JSON.stringify({ token: cloudflare }),
+    });
+    if (plausible?.src && plausible.domain) {
+      try {
+        if (new URL(plausible.src).protocol === 'https:') {
+          load(plausible.src, { 'data-domain': plausible.domain });
+        }
+      } catch {
+        // Ignore an invalid configured URL without affecting other vendors.
+      }
+    }
   }, []);
   return null;
 }
