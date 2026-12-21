@@ -32,11 +32,13 @@ export default function VisitorTags() {
       script.async = true;
       script.src = src;
       for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);
-      // Retry a failed fetch once without queuing another bootstrap or page view.
+      // Keep one stable tag per vendor, even when the initial request fails.
+      // Retry on the same schedule without queuing another page view.
       if (retry) script.onerror = () => {
-        script.remove();
         window.setTimeout(() => {
-          if (mayReport()) load(src, attributes, false);
+          if (!mayReport() || !script.isConnected) return;
+          script.remove();
+          load(src, attributes, false);
         }, 1500);
       };
       document.head.appendChild(script);
