@@ -1,0 +1,32 @@
+{
+  "title": "Free AI Anime Video Generator Guide: A Five-Second Loop",
+  "description": "Try an original anime loop prompt, check free download limits before spending credits, and fit your finished MP4 under an upload cap.",
+  "h1": "How to use a free AI anime video generator",
+  "heroText": "Make a five-second loop in a generator that offers free downloads. Use Video Compressor here only if the finished clip is too large to share.",
+  "sections": [
+    {
+      "id": "loop-prompt",
+      "title": "A prompt for a seaside train stop",
+      "body": "Choose text-to-video in your generator. Set the duration to five seconds and paste this prompt:",
+      "items": [
+        {"title":"Scene and motion", "body":"Hand-drawn anime background, wide view of an empty seaside train platform at sunset. A small blue paper fish hangs from a string under the roof. It swings gently to the right, drifts left and returns to center. Keep the camera still, the ocean calm and the shadows fixed. Match the last frame to the first. No text."},
+        {"title":"Check the loop", "body":"Play the clip twice in a row. Watch the roofline as playback restarts. If it jumps, use the first frame as both start and end images in a generator that supports them. If only the fish jumps, ask for a smaller swing."}
+      ]
+    },
+    {
+      "id": "free-export",
+      "title": "Before spending free credits",
+      "body": "Look for the download rules first. A free preview may still require payment to save the video.",
+      "steps": [
+        {"title":"Count attempts.", "body":"Divide your available credits by the cost of one five-second render at your chosen resolution. Leave room for a second attempt if you can."},
+        {"title":"Check usage rights.", "body":"Confirm whether the free download carries a watermark and whether the license covers where you plan to post it."},
+        {"title":"Save the original.", "body":"Download the MP4 and compare its file size with the destination’s limit. If it already fits, skip compression to preserve fine outlines."}
+      ]
+    },
+    {
+      "id":"share-loop",
+      "title":"When the MP4 is too big",
+      "body":"For a strict 10 MB cap, aim below 10,000,000 bytes. [Open Video Compressor](/#compressor), choose your saved clip and set the limit. Preview the sunset gradient for bands of color and check that the thin string is still visible before saving the smaller copy."
+    }
+  ]
+}

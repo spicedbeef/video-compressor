@@ -91,6 +91,7 @@ export default function Home({ content: p }: NativeRouteProps) {
           );
         })}
       </div>
+      <p><a href="/ai-anime-video-generator-free/" style={{textDecoration:"underline"}}>Free AI anime video guide: from prompt to shareable MP4</a></p>
     </Frame>
   );
 }

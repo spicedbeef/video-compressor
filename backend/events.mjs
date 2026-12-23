@@ -1,7 +1,7 @@
 export async function events(req, db) {
   if (req.method !== 'POST') return new Response(null,{status:405});
   const data = await req.json().catch(()=>null);
-  if (!data || !/^[a-z][a-z0-9_]{1,39}$/.test(data.name) || typeof data.name !== 'string' || ['purchase','refund'].includes(data.name) || !['/','/pricing/','/contact/','/terms/','/privacy/'].includes(data.path)) return new Response(null,{status:400});
+  if (!data || !/^[a-z][a-z0-9_]{1,39}$/.test(data.name) || typeof data.name !== 'string' || ['purchase','refund','trial_task'].includes(data.name) || !['/','/pricing/','/contact/','/terms/','/privacy/','/ai-anime-video-generator-free/'].includes(data.path)) return new Response(null,{status:400});
   const now = Date.now(), minute = Math.floor(now/60000);
   const source = req.headers.get('CF-Connecting-IP') || 'unknown';
   const visitor = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(minute+':'+source))), x=>x.toString(16).padStart(2,'0')).join('');
