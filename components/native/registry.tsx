@@ -1,3 +1,4 @@
+import AnimeGuide from './AnimeGuide';
 import Home from './Home';
 import Pricing from './Pricing';
 import Privacy from './Privacy';
@@ -35,4 +36,4 @@ export type NativeRouteProps = {
   config: SiteConfig;
 };
 
-export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {'/':Home,'/pricing/':Pricing,'/privacy/':Privacy,'/terms/':Terms,'/contact/':Contact};
+export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {'/':Home,'/pricing/':Pricing,'/privacy/':Privacy,'/terms/':Terms,'/contact/':Contact,'/ai-anime-video-generator-free/':AnimeGuide};

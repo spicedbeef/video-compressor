@@ -156,6 +156,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/ai-anime-video-generator-free/",
+      "contentKey": "ai-anime-video-generator-free",
+      "title": "Free AI Anime Video Generator Guide: A Five-Second Loop",
+      "description": "Try an original anime loop prompt, check free download limits before spending credits, and fit your finished MP4 under an upload cap.",
+      "index": true,
+      "canonical": "/ai-anime-video-generator-free/",
+      "navLabel": "Anime video guide",
+      "routeArchetype": "article_guide",
+      "publicExposure": true
     }
   ],
   "nav": [
@@ -701,6 +712,7 @@
           "label": "Video Compressor",
           "href": "/"
         },
+        {"label": "AI anime video guide", "href": "/ai-anime-video-generator-free/"},
         {
           "label": "Pricing",
           "href": "/pricing/"
